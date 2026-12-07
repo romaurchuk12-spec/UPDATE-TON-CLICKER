@@ -112,7 +112,7 @@ function boxPush(id,e){(M.inbox[id]||(M.inbox[id]=[])).push(e);mdirty=true}
 function ackBox(id,me,ack){
   const box=M.inbox[id];if(!box||!Array.isArray(ack)||!ack.length)return;
   const set=new Set(ack.slice(0,200).map(String));
-  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo")me.bal+=e.amt;return false});
+  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin")me.bal+=e.amt;return false});
   if(left.length)M.inbox[id]=left;else delete M.inbox[id];
   mdirty=dirty=true;
 }
@@ -203,7 +203,93 @@ function mPromo(b){
   mdirty=dirty=true;
   return{ok:1,amt:PROMOS[c],inbox:boxOf(id)};
 }
-const MROUTES={"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel};
+// ===== ОНЛАЙН ИГРЫ: КОЛЕСО ФОРТУНЫ =====
+// Одно общее колесо для всех игроков. Первая ставка запускает таймер (15 с), потом колесо крутится, победитель забирает весь банк.
+// Состояние раунда хранится в M.wheel (сохраняется вместе с маркетом, поэтому ставки не пропадают при перезапуске сервера).
+// Деньги идут через почту (inbox), как в маркете: ставка списывается записью wbet, выигрыш приходит записью wwin после остановки колеса.
+const WMIN=1,WMAX=5;
+const WWAIT=Math.max(100,Number(process.env.WHEEL_WAIT_MS)||15000);   // сколько ждём ставок после первой
+const WSPIN=Math.max(100,Number(process.env.WHEEL_SPIN_MS)||6000);    // сколько крутится колесо
+const WDONE=Math.max(100,Number(process.env.WHEEL_DONE_MS)||8000);    // сколько показываем победителя
+function WR(){
+  if(!M.wheel||typeof M.wheel!=="object"||!Array.isArray(M.wheel.bets)||!["idle","wait","spin","done"].includes(M.wheel.ph))M.wheel={n:1,ph:"idle",bets:[]};
+  const R=M.wheel;
+  if(!Array.isArray(M.whist))M.whist=[];
+  if(!Number.isInteger(R.n)||R.n<1)R.n=1;
+  const now=Date.now();
+  if(R.ph==="wait"&&!isFinite(R.tEnd))R.tEnd=now+WWAIT;
+  if(R.ph==="spin"&&(!isFinite(R.sEnd)||!R.bets[R.win]))R.sEnd=now;
+  if(R.ph==="done"&&!isFinite(R.dEnd))R.dEnd=now;
+  return R;
+}
+const wKey=p=>p+Date.now().toString(36)+((M.wseq=((M.wseq||0)+1)%1679616)).toString(36);
+const wRnd=()=>crypto.randomInt(0,1e9)/1e9;
+function wTick(){
+  if(!ready)return;
+  const R=WR(),now=Date.now();
+  if(R.ph==="wait"&&now>=R.tEnd){
+    const bets=R.bets;
+    if(!bets.length){R.ph="idle";mdirty=dirty=true;return}
+    const pot=bets.reduce((a,b)=>a+b.amt,0);
+    // победитель выбирается честно: шанс пропорционален ставке
+    let x=wRnd()*pot,i=0;
+    for(;i<bets.length-1;i++){if(x<bets[i].amt)break;x-=bets[i].amt}
+    let st=0;for(let j=0;j<i;j++)st+=bets[j].amt;
+    const len=bets[i].amt/pot*360;
+    R.win=i;R.th=Math.round((st/pot*360+len*(.1+.8*wRnd()))*100)/100; // угол (по часовой от верха), куда должен встать указатель
+    R.ph="spin";R.sEnd=now+WSPIN;mdirty=dirty=true;
+  }
+  if(R.ph==="spin"&&now>=R.sEnd){
+    const w=R.bets[R.win],pot=r2(R.bets.reduce((a,b)=>a+b.amt,0));
+    R.ph="done";R.dEnd=now+WDONE;
+    if(w){
+      boxPush(w.id,{k:wKey("ww"),t:"wwin",amt:pot});
+      M.whist.unshift({name:w.name,amt:pot,n:R.bets.length});
+      if(M.whist.length>10)M.whist.length=10;
+    }
+    mdirty=dirty=true;
+  }
+  if(R.ph==="done"&&now>=R.dEnd){M.wheel={n:R.n+1,ph:"idle",bets:[]};mdirty=dirty=true}
+}
+setInterval(wTick,250);
+function wView(id){
+  wTick();
+  const R=WR(),now=Date.now();
+  const v={
+    ph:R.ph,n:R.n,
+    bets:R.bets.map(b=>({name:b.name,amt:b.amt,me:b.id===id})),
+    tl:R.ph==="wait"?Math.max(0,R.tEnd-now):0,
+    sl:R.ph==="spin"?Math.max(0,R.sEnd-now):0,
+    min:WMIN,max:WMAX,hist:M.whist.slice(0,10)
+  };
+  if(R.ph==="spin"||R.ph==="done"){v.th=R.th;v.win=R.win}
+  return v;
+}
+function wState(b){
+  const id=mAuth(b);if(!id)return null;
+  return{ok:1,w:wView(id),inbox:boxOf(id)};
+}
+function wBet(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id];
+  wTick();
+  const R=WR(),now=Date.now();
+  const fail=err=>({ok:0,err,w:wView(id),inbox:boxOf(id)});
+  if(R.ph==="spin"||R.ph==="done")return fail("spin");
+  const amt=r2(Number(b.amt));
+  if(!(amt>=WMIN)||amt>1e9)return fail("amt");
+  const cur=R.bets.find(x=>x.id===id);
+  if(!cur&&R.bets.length>=WMAX)return fail("full");
+  clampBal(me,Number(b.bal),now);
+  if(me.bal+1e-9<amt)return fail("bal");
+  me.bal=r2(me.bal-amt);
+  boxPush(id,{k:wKey("wb"),t:"wbet",cost:amt});
+  if(cur){cur.amt=r2(cur.amt+amt);cur.name=clean(me.name)}
+  else R.bets.push({id,name:clean(me.name),amt});
+  if(R.ph==="idle"){R.ph="wait";R.tEnd=now+WWAIT}
+  mdirty=dirty=true;
+  return{ok:1,w:wView(id),inbox:boxOf(id)};
+}
+const MROUTES={"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel};
 function verify(init){
   try{
     const p=new URLSearchParams(init),hash=p.get("hash");p.delete("hash");
@@ -296,55 +382,4 @@ const server=http.createServer((req,res)=>{
         const body=JSON.parse(d);out=sync(body);
         if(out&&out.ph===null&&REMOTE){const pid=who(body);const bf=pid?await remotePhoto(pub(pid)):null;if(bf)out.ph="data:image/jpeg;base64,"+bf.toString("base64")}
       }catch(e){}
-      res.writeHead(out?200:400,{...h,"Content-Type":"application/json"});res.end(JSON.stringify(out||{error:1}));
-    });return;
-  }
-  if(req.method==="POST"&&req.url==="/api/photo"){
-    let d="";req.on("data",c=>{d+=c;if(d.length>150000)req.destroy()});
-    req.on("end",()=>{
-      let ok=false;try{ok=setPhoto(JSON.parse(d))}catch(e){}
-      res.writeHead(ok?200:400,{...h,"Content-Type":"application/json"});res.end(JSON.stringify(ok?{ok:1}:{error:1}));
-    });return;
-  }
-  if(req.method==="POST"&&MROUTES[req.url]){
-    const fn=MROUTES[req.url];let d="";req.on("data",c=>{d+=c;if(d.length>65536)req.destroy()});
-    req.on("end",()=>{
-      let out=null;try{out=fn(JSON.parse(d))}catch(e){}
-      res.writeHead(out?200:400,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});res.end(JSON.stringify(out||{error:1}));
-    });return;
-  }
-  const qm=req.method==="GET"&&/^\/api\/profile\/([a-f0-9]{16})(\?.*)?$/.exec(req.url);
-  if(qm){
-    const out=profile(qm[1]);
-    res.writeHead(out?200:404,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});return res.end(JSON.stringify(out||{error:1}));
-  }
-  const pm=req.method==="GET"&&/^\/api\/photo\/([a-f0-9]{16})\.jpg(\?.*)?$/.exec(req.url);
-  if(pm){
-    const send=buf=>{res.writeHead(200,{...h,"Content-Type":"image/jpeg","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"});res.end(buf)};
-    fs.readFile(path.join(PH,pm[1]+".jpg"),async(e,buf)=>{
-      if(!e)return send(buf);
-      const rb=await remotePhoto(pm[1]);
-      if(rb)return send(rb);
-      res.writeHead(404,h);res.end();
-    });return;
-  }
-  if(req.method==="GET"&&(req.url==="/"||req.url.startsWith("/?"))){
-    res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});return fs.createReadStream(path.join(__dirname,"index.html")).pipe(res);
-  }
-  res.writeHead(404);res.end();
-});
-// Важно: с Upstash сервер начинает работать только после успешной загрузки данных. Иначе пустая база могла бы затереть сохранённую.
-(async()=>{
-  if(REMOTE){
-    for(let i=1;;i++){
-      try{await loadRemote();break}
-      catch(e){
-        console.error("Upstash: не удалось загрузить данные ("+i+"/5):",e.message);
-        if(i>=5){console.error("Останавливаюсь, чтобы не затереть данные пустой базой. Проверьте UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN.");process.exit(1)}
-        await new Promise(r=>setTimeout(r,2000*i));
-      }
-    }
-    ready=true;
-  }
-  server.listen(PORT,()=>console.log("http://localhost:"+PORT+(REMOTE?"  (хранилище: Upstash)":"  (хранилище: файлы)")));
-})();
+      res.writeHead(out?200:400,{...h,"Content-Type":"application/json"});res.end(JSON.stringify(out||{error:1}
