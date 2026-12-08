@@ -1,65 +1,395 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Скачать server.js</title>
-<meta name="claude:search" content="Страница с кнопками для скачивания файла сервера игры-кликера: архив server.zip с server.js внутри, текстовая копия server.txt и кнопка копирования всего кода. Светлая и тёмная темы.">
-<style>
-:root{--bg:#f2f4f7;--card:#fff;--tx:#17202a;--tx2:#5b6773;--ac:#0d77c2;--ok:#1a9b50;--er:#d03b3b;--pre:#f0f2f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1c232c;--tx:#e8edf3;--tx2:#9aa7b5;--ac:#2a9de8;--ok:#43c07a;--er:#ff7a70;--pre:#0d1117;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12161c;--card:#1c232c;--tx:#e8edf3;--tx2:#9aa7b5;--ac:#2a9de8;--ok:#43c07a;--er:#ff7a70;--pre:#0d1117;color-scheme:dark}
-html{background:var(--bg)}
-html,body{margin:0}
-body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding:20px 16px 40px}
-.wrap{max-width:560px;margin:0 auto}
-h1{font-size:22px;margin:4px 0 6px}
-.sub{color:var(--tx2);margin:0 0 18px}
-.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
-button{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:18px;font-weight:700;color:#fff;background:var(--ac);cursor:pointer;margin:0 0 12px}
-button.g{background:#46566a;font-size:16px;font-weight:600}
-button:active{transform:scale(.98)}
-#msg{min-height:24px;font-weight:600;margin-top:4px}
-#msg.ok{color:var(--ok)}#msg.er{color:var(--er)}
-ol{padding-left:20px;margin:8px 0 0}li{margin:7px 0}
-pre{max-height:240px;overflow:auto;background:var(--pre);border-radius:12px;padding:12px;font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
-</style></head><body><div class="wrap">
-<h1>Сервер игры</h1>
-<p class="sub">Версия с колесом фортуны. Файл <b>server.js</b> лежит внутри архива.</p>
-<div class="card">
-<button id="zip">⬇️ Скачать server.zip</button>
-<button class="g" id="txt">⬇️ Скачать server.txt</button>
-<button class="g" id="cp">📋 Скопировать весь код</button>
-<div id="msg"></div>
-</div>
-<div class="card"><b>Что делать дальше</b><ol>
-<li>Нажми «Скачать server.zip» и подтверди сохранение.</li>
-<li>Открой «Файлы» на телефоне → Загрузки → нажми на server.zip → «Извлечь». Получится <b>server.js</b>.</li>
-<li>Загрузи server.js на GitHub вместо старого (Add file → Upload files → Commit changes). Render обновится сам.</li>
-<li>Если архив не открывается: скачай server.txt или скопируй код и вставь его в server.js на GitHub (значок карандаша).</li></ol></div>
-<div class="card"><b>Начало кода</b><pre id="pv"></pre></div>
-</div>
-<script>
-const CODE="// Запуск: BOT_TOKEN=123:ABC node server.js   (Node 18+, без зависимостей)\nconst http=require(\"http\"),fs=require(\"fs\"),path=require(\"path\"),crypto=require(\"crypto\");\nconst PORT=process.env.PORT||3000,BOT_TOKEN=process.env.BOT_TOKEN||\"\";\nconst DB=path.join(process.env.DATA_DIR||__dirname,\"players.json\");\nconst ONLINE_MS=45000;\nconst PH=path.join(process.env.DATA_DIR||__dirname,\"photos\");\ntry{fs.mkdirSync(PH,{recursive:true})}catch(e){}\n// публичный id для ссылки на фото (настоящий id игрока наружу не отдаём)\nconst pub=id=>crypto.createHash(\"sha256\").update(\"ph:\"+id).digest(\"hex\").slice(0,16);\nfunction who(b){\n  if(BOT_TOKEN){const u=verify(b.initData||\"\");return u?\"tg\"+u.id:null}\n  const id=\"w\"+String(b.id||\"\").replace(/[^a-z0-9]/gi,\"\").slice(0,16);return id===\"w\"?null:id;\n}\nfunction setPhoto(b){\n  const id=who(b);if(!id||!P[id])return false;\n  const me=P[id],f=path.join(PH,pub(id)+\".jpg\");\n  if(b.ph===\"\"){try{fs.unlinkSync(f)}catch(e){}if(REMOTE)rbg([\"HDEL\",K_PHOTOS,pub(id)]);delete me.pv;dirty=true;return true}\n  const m=/^data:image\\/jpeg;base64,([A-Za-z0-9+\\/=]+)$/.exec(String(b.ph||\"\"));\n  if(!m||m[1].length>120000)return false;\n  const buf=Buffer.from(m[1],\"base64\");\n  if(buf.length\u003c4||buf[0]!==0xFF||buf[1]!==0xD8)return false;\n  fs.writeFileSync(f,buf);if(REMOTE)rbg([\"HSET\",K_PHOTOS,pub(id),m[1]]);me.pv=Date.now().toString(36);dirty=true;return true;\n}\nfunction readPhoto(id){\n  try{return \"data:image/jpeg;base64,\"+fs.readFileSync(path.join(PH,pub(id)+\".jpg\")).toString(\"base64\")}catch(e){return null}\n}\nlet P={};try{P=JSON.parse(fs.readFileSync(DB,\"utf8\"))}catch(e){}\nlet dirty=false;\nsetInterval(()=>{if(dirty){dirty=false;fs.writeFile(DB,JSON.stringify(P),()=>{})}},10000);\n// ===== ОНЛАЙН МАРКЕТ =====\n// Лоты хранятся в market.json. Подарок на время продажи \"лежит\" на сервере (эскроу).\n// Деньги продавцу и подарок покупателю приходят через почтовый ящик (inbox): клиент забирает записи при sync\n// и подтверждает их (ack), поэтому ничего не теряется, даже если ответ на запрос потерялся.\nconst MK_DB=path.join(process.env.DATA_DIR||__dirname,\"market.json\");\nlet M={lots:[],inbox:{},used:[]};\ntry{const o=JSON.parse(fs.readFileSync(MK_DB,\"utf8\"));if(o&&Array.isArray(o.lots))M=Object.assign(M,o)}catch(e){}\nlet mdirty=false;\nsetInterval(()=>{if(mdirty){mdirty=false;fs.writeFile(MK_DB,JSON.stringify(M),()=>{})}},3000);\n\n// ===== ВНЕШНЕЕ ХРАНИЛИЩЕ (Upstash Redis, REST) =====\n// На бесплатном Render диск временный: файлы стираются при каждом рестарте/деплое/засыпании.\n// Если заданы UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN, игроки, маркет и фото дополнительно сохраняются в Upstash\n// и при старте загружаются оттуда. Без этих переменных сервер работает как раньше (только файлы).\nconst RURL=(process.env.UPSTASH_REDIS_REST_URL||\"\").replace(/\\/+$/,\"\"),RTOK=process.env.UPSTASH_REDIS_REST_TOKEN||\"\";\nconst REMOTE=!!(RURL&&RTOK);\n// префикс ключей: чтобы данные игры не пересекались с другими данными в той же базе Upstash\nconst RP=(process.env.UPSTASH_PREFIX||\"tonclk:\");\nconst K_PLAYERS=RP+\"players\",K_MARKET=RP+\"market\",K_PHOTOS=RP+\"photos\";\nconst SAVE_EVERY=Math.max(10,Number(process.env.SAVE_EVERY_SEC)||60)*1000; // как часто сохранять изменения игроков\nasync function rpost(p,body){\n  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);\n  try{\n    const r=await fetch(RURL+p,{method:\"POST\",headers:{Authorization:\"Bearer \"+RTOK,\"Content-Type\":\"application/json\"},body:JSON.stringify(body),signal:ctl.signal});\n    const j=await r.json().catch(()=>null);\n    if(!r.ok)throw new Error(\"HTTP \"+r.status+(j&&j.error?\" \"+j.error:\"\"));\n    return j;\n  }finally{clearTimeout(t)}\n}\nasync function rcmd(a){const j=await rpost(\"\",a);if(j&&j.error)throw new Error(j.error);return j?j.result:null}\nasync function rtx(list){ // несколько команд атомарно (MULTI/EXEC)\n  const j=await rpost(\"/multi-exec\",list);\n  if(!Array.isArray(j))throw new Error(\"bad reply\");\n  const e=j.find(x=>x&&x.error);if(e)throw new Error(e.error);\n  return j.map(x=>x&&x.result);\n}\nconst rpairs=v=>{const o={};if(Array.isArray(v)){for(let i=0;i+1\u003cv.length;i+=2)o[v[i]]=v[i+1]}else if(v&&typeof v===\"object\")Object.assign(o,v);return o};\nlet lastSaved={},lastM=null,lastPSave=0,saving=null,ready=!REMOTE;\nasync function loadRemote(){\n  const pl=rpairs(await rcmd([\"HGETALL\",K_PLAYERS])),mk=await rcmd([\"GET\",K_MARKET]);\n  const np={};let bad=0;\n  for(const [k,v] of Object.entries(pl)){try{const o=JSON.parse(v);if(o&&typeof o===\"object\"){np[k]=o;lastSaved[k]=v}}catch(e){bad++}}\n  if(Object.keys(np).length){P=np;console.log(\"Игроков загружено из Upstash:\",Object.keys(np).length+(bad?\" (битых пропущено: \"+bad+\")\":\"\"))}\n  else console.log(\"В Upstash игроков пока нет\"+(Object.keys(P).length?\", отправим локальные данные\":\"\"));\n  if(mk){try{const o=JSON.parse(mk);if(o&&Array.isArray(o.lots)){M=Object.assign({lots:[],inbox:{},used:[]},o);lastM=mk;console.log(\"Маркет загружен из Upstash, лотов:\",M.lots.length)}}catch(e){console.error(\"market parse:\",e.message)}}\n  else console.log(\"В Upstash маркета пока нет\");\n}\n// сохраняем только изменившихся игроков (одна команда HSET) и маркет; ничего не теряется при сбое: повторим на следующем тике\nfunction persist(force){\n  if(!REMOTE||!ready)return Promise.resolve();\n  if(saving)return saving;\n  saving=(async()=>{\n    const now=Date.now(),mj=JSON.stringify(M),mCh=mj!==lastM,dueP=force||mCh||now-lastPSave>=SAVE_EVERY;\n    if(!dueP)return;\n    const cmds=[],ch={};\n    const arr=[];for(const id of Object.keys(P)){const j=JSON.stringify(P[id]);if(lastSaved[id]!==j){ch[id]=j;arr.push(id,j)}}\n    if(arr.length)cmds.push([\"HSET\",K_PLAYERS,...arr]);\n    if(mCh)cmds.push([\"SET\",K_MARKET,mj]);\n    if(!cmds.length){lastPSave=now;return}\n    try{await rtx(cmds);Object.assign(lastSaved,ch);if(mCh)lastM=mj;lastPSave=now}\n    catch(e){console.error(\"Upstash: не удалось сохранить, повторим:\",e.message)}\n  })().finally(()=>{saving=null});\n  return saving;\n}\nsetInterval(()=>{persist(false)},3000);\n// фото: небольшие фоновые записи с повтором\nasync function rbg(cmd,n=3){for(let i=0;i\u003cn;i++){try{await rcmd(cmd);return}catch(e){if(i===n-1)console.error(\"Upstash фото:\",e.message);else await new Promise(r=>setTimeout(r,1500*(i+1)))}}}\nasync function remotePhoto(pubId){\n  if(!REMOTE||!ready)return null;\n  try{\n    const v=await rcmd([\"HGET\",K_PHOTOS,pubId]);if(typeof v!==\"string\")return null;\n    const buf=Buffer.from(v,\"base64\");if(buf.length\u003c4||buf[0]!==0xFF||buf[1]!==0xD8)return null;\n    try{fs.writeFileSync(path.join(PH,pubId+\".jpg\"),buf)}catch(e){}\n    return buf;\n  }catch(e){return null}\n}\nconst MAX_LOTS=20,MAX_PRICE=1e7;\nconst gidOk=x=>/^[a-z0-9]{1,16}$/.test(String(x||\"\"));\nconst r2=v=>Math.round(v*100)/100;\nconst boxOf=id=>(M.inbox[id]||[]).slice(0,50);\nfunction boxPush(id,e){(M.inbox[id]||(M.inbox[id]=[])).push(e);mdirty=true}\n// клиент подтверждает полученные записи: они удаляются, а деньги от продаж попадают в учтённый баланс\nfunction ackBox(id,me,ack){\n  const box=M.inbox[id];if(!box||!Array.isArray(ack)||!ack.length)return;\n  const set=new Set(ack.slice(0,200).map(String));\n  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t===\"sold\"||e.t===\"promo\"||e.t===\"wwin\")me.bal+=e.amt;return false});\n  if(left.length)M.inbox[id]=left;else delete M.inbox[id];\n  mdirty=dirty=true;\n}\n// тот же ограничитель роста баланса, что и в sync\nfunction clampBal(me,bal,now){\n  if(!isFinite(bal)||bal\u003c0)bal=0;\n  const dt=Math.max(1,(now-me.seen)/1000),max=me.bal+dt*30+400;\n  me.bal=Math.min(bal,max);me.seen=now;\n}\nfunction stRemove(me,g,sn){\n  const st=me.st;if(!st||typeof st!==\"object\")return;\n  if(st.cp&&Array.isArray(st.cp[g])){\n    st.cp[g]=st.cp[g].filter(v=>Number(v)!==sn);\n    if(!st.cp[g].length){delete st.cp[g];if(st.own)delete st.own[g]}else if(st.own)st.own[g]=st.cp[g][0];\n  }else if(st.own&&Number(st.own[g])===sn)delete st.own[g];\n}\nfunction mAuth(b){const id=who(b);if(!id||!P[id])return null;ackBox(id,P[id],b.ack);return id}\nfunction mLots(b){\n  const id=mAuth(b);if(!id)return null;\n  return{ok:1,inbox:boxOf(id),lots:M.lots.slice(-300).reverse().map(l=>{\n    const v=P[l.s]||{};\n    return{k:l.k,g:l.g,sn:l.sn,price:l.price,t:l.t,mine:l.s===id,name:v.name||\"Игрок\",u:pub(l.s),pu:v.pv?pub(l.s):undefined,pv:v.pv}\n  })};\n}\nfunction mList(b){\n  const id=mAuth(b);if(!id)return null;const me=P[id];\n  const g=String(b.g||\"\"),sn=Number(b.sn),price=r2(Number(b.price)),k=String(b.k||\"\").replace(/[^a-z0-9]/gi,\"\").slice(0,24);\n  if(!gidOk(g)||!Number.isInteger(sn)||sn\u003c1||sn>1e7||!k)return{ok:0,err:\"bad\"};\n  if(M.used.includes(k)||M.lots.some(l=>l.k===k))return{ok:1,dup:1,inbox:boxOf(id)}; // повтор того же запроса\n  if(!(price>=0.01&&price\u003c=MAX_PRICE))return{ok:0,err:\"price\"};\n  if(M.lots.filter(l=>l.s===id).length>=MAX_LOTS)return{ok:0,err:\"limit\"};\n  if(M.lots.some(l=>l.s===id&&l.g===g&&l.sn===sn))return{ok:0,err:\"dup\"};\n  // владение проверяем по свежему снимку прогресса игрока (клиент делает sync перед выставлением)\n  const st=me.st&&typeof me.st===\"object\"?me.st:{};\n  const arr=st.cp&&Array.isArray(st.cp[g])?st.cp[g]:(st.own&&st.own[g]?[st.own[g]]:[]);\n  if(!arr.map(Number).includes(sn))return{ok:0,err:\"own\"};\n  stRemove(me,g,sn);\n  M.lots.push({k,s:id,g,sn,price,t:Date.now()});\n  M.used.push(k);if(M.used.length>5000)M.used.splice(0,1000);\n  mdirty=dirty=true;\n  return{ok:1,inbox:boxOf(id)};\n}\nfunction mBuy(b){\n  const id=mAuth(b);if(!id)return null;const me=P[id];\n  const i=M.lots.findIndex(l=>l.k===String(b.lot||\"\"));\n  if(i\u003c0)return{ok:0,err:\"gone\"};\n  const l=M.lots[i];\n  if(l.s===id)return{ok:0,err:\"mine\"};\n  clampBal(me,Number(b.bal),Date.now());\n  if(me.bal\u003cl.price)return{ok:0,err:\"bal\"};\n  me.bal-=l.price;\n  M.lots.splice(i,1);\n  boxPush(id,{k:\"b\"+l.k,t:\"buy\",g:l.g,sn:l.sn,cost:l.price});\n  boxPush(l.s,{k:\"s\"+l.k,t:\"sold\",g:l.g,sn:l.sn,amt:l.price});\n  mdirty=dirty=true;\n  return{ok:1,inbox:boxOf(id)};\n}\nfunction mCancel(b){\n  const id=mAuth(b);if(!id)return null;\n  const i=M.lots.findIndex(l=>l.k===String(b.lot||\"\")&&l.s===id);\n  if(i\u003c0)return{ok:0,err:\"gone\"};\n  const l=M.lots.splice(i,1)[0];\n  boxPush(id,{k:\"r\"+l.k,t:\"ret\",g:l.g,sn:l.sn});\n  mdirty=true;\n  return{ok:1,inbox:boxOf(id)};\n}\n// ===== ПРОМОКОДЫ =====\n// код (в нижнем регистре) -> сколько TON даёт. Каждый код одноразовый для каждого игрока. Чтобы добавить новый, допишите строку.\nconst PROMOS={\n  click:50,\n  ggs:150,\n  romanuniversal:500,\n  prost:50,\n  pepsi:66,\n  justdoit:303,\n  itsnormal:100,\n  huawei:55,\n  iphone:600,\n};\nfunction mPromo(b){\n  const id=mAuth(b);if(!id)return null;const me=P[id];\n  const c=String(b.code||\"\").trim().toLowerCase().slice(0,40);\n  if(!Object.prototype.hasOwnProperty.call(PROMOS,c))return{ok:0,err:\"bad\"};\n  if(!Array.isArray(me.promos))me.promos=[];\n  if(me.promos.includes(c))return{ok:0,err:\"used\"};\n  me.promos.push(c);\n  boxPush(id,{k:\"p_\"+c,t:\"promo\",amt:PROMOS[c]});\n  mdirty=dirty=true;\n  return{ok:1,amt:PROMOS[c],inbox:boxOf(id)};\n}\n// ===== ОНЛАЙН ИГРЫ: КОЛЕСО ФОРТУНЫ =====\n// Одно общее колесо для всех игроков. Первая ставка запускает таймер (15 с), потом колесо крутится, победитель забирает весь банк.\n// Состояние раунда хранится в M.wheel (сохраняется вместе с маркетом, поэтому ставки не пропадают при перезапуске сервера).\n// Деньги идут через почту (inbox), как в маркете: ставка списывается записью wbet, выигрыш приходит записью wwin после остановки колеса.\nconst WMIN=1,WMAX=5;\nconst WWAIT=Math.max(100,Number(process.env.WHEEL_WAIT_MS)||15000);   // сколько ждём ставок после первой\nconst WSPIN=Math.max(100,Number(process.env.WHEEL_SPIN_MS)||6000);    // сколько крутится колесо\nconst WDONE=Math.max(100,Number(process.env.WHEEL_DONE_MS)||8000);    // сколько показываем победителя\nfunction WR(){\n  if(!M.wheel||typeof M.wheel!==\"object\"||!Array.isArray(M.wheel.bets)||![\"idle\",\"wait\",\"spin\",\"done\"].includes(M.wheel.ph))M.wheel={n:1,ph:\"idle\",bets:[]};\n  const R=M.wheel;\n  if(!Array.isArray(M.whist))M.whist=[];\n  if(!Number.isInteger(R.n)||R.n\u003c1)R.n=1;\n  const now=Date.now();\n  if(R.ph===\"wait\"&&!isFinite(R.tEnd))R.tEnd=now+WWAIT;\n  if(R.ph===\"spin\"&&(!isFinite(R.sEnd)||!R.bets[R.win]))R.sEnd=now;\n  if(R.ph===\"done\"&&!isFinite(R.dEnd))R.dEnd=now;\n  return R;\n}\nconst wKey=p=>p+Date.now().toString(36)+((M.wseq=((M.wseq||0)+1)%1679616)).toString(36);\nconst wRnd=()=>crypto.randomInt(0,1e9)/1e9;\nfunction wTick(){\n  if(!ready)return;\n  const R=WR(),now=Date.now();\n  if(R.ph===\"wait\"&&now>=R.tEnd){\n    const bets=R.bets;\n    if(!bets.length){R.ph=\"idle\";mdirty=dirty=true;return}\n    const pot=bets.reduce((a,b)=>a+b.amt,0);\n    // победитель выбирается честно: шанс пропорционален ставке\n    let x=wRnd()*pot,i=0;\n    for(;i\u003cbets.length-1;i++){if(x\u003cbets[i].amt)break;x-=bets[i].amt}\n    let st=0;for(let j=0;j\u003ci;j++)st+=bets[j].amt;\n    const len=bets[i].amt/pot*360;\n    R.win=i;R.th=Math.round((st/pot*360+len*(.1+.8*wRnd()))*100)/100; // угол (по часовой от верха), куда должен встать указатель\n    R.ph=\"spin\";R.sEnd=now+WSPIN;mdirty=dirty=true;\n  }\n  if(R.ph===\"spin\"&&now>=R.sEnd){\n    const w=R.bets[R.win],pot=r2(R.bets.reduce((a,b)=>a+b.amt,0));\n    R.ph=\"done\";R.dEnd=now+WDONE;\n    if(w){\n      boxPush(w.id,{k:wKey(\"ww\"),t:\"wwin\",amt:pot});\n      M.whist.unshift({name:w.name,amt:pot,n:R.bets.length});\n      if(M.whist.length>10)M.whist.length=10;\n    }\n    mdirty=dirty=true;\n  }\n  if(R.ph===\"done\"&&now>=R.dEnd){M.wheel={n:R.n+1,ph:\"idle\",bets:[]};mdirty=dirty=true}\n}\nsetInterval(wTick,250);\nfunction wView(id){\n  wTick();\n  const R=WR(),now=Date.now();\n  const v={\n    ph:R.ph,n:R.n,\n    bets:R.bets.map(b=>({name:b.name,amt:b.amt,me:b.id===id})),\n    tl:R.ph===\"wait\"?Math.max(0,R.tEnd-now):0,\n    sl:R.ph===\"spin\"?Math.max(0,R.sEnd-now):0,\n    min:WMIN,max:WMAX,hist:M.whist.slice(0,10)\n  };\n  if(R.ph===\"spin\"||R.ph===\"done\"){v.th=R.th;v.win=R.win}\n  return v;\n}\nfunction wState(b){\n  const id=mAuth(b);if(!id)return null;\n  return{ok:1,w:wView(id),inbox:boxOf(id)};\n}\nfunction wBet(b){\n  const id=mAuth(b);if(!id)return null;const me=P[id];\n  wTick();\n  const R=WR(),now=Date.now();\n  const fail=err=>({ok:0,err,w:wView(id),inbox:boxOf(id)});\n  if(R.ph===\"spin\"||R.ph===\"done\")return fail(\"spin\");\n  const amt=r2(Number(b.amt));\n  if(!(amt>=WMIN)||amt>1e9)return fail(\"amt\");\n  const cur=R.bets.find(x=>x.id===id);\n  if(!cur&&R.bets.length>=WMAX)return fail(\"full\");\n  clampBal(me,Number(b.bal),now);\n  if(me.bal+1e-9\u003camt)return fail(\"bal\");\n  me.bal=r2(me.bal-amt);\n  boxPush(id,{k:wKey(\"wb\"),t:\"wbet\",cost:amt});\n  if(cur){cur.amt=r2(cur.amt+amt);cur.name=clean(me.name)}\n  else R.bets.push({id,name:clean(me.name),amt});\n  if(R.ph===\"idle\"){R.ph=\"wait\";R.tEnd=now+WWAIT}\n  mdirty=dirty=true;\n  return{ok:1,w:wView(id),inbox:boxOf(id)};\n}\nconst MROUTES={\"/api/wheel/state\":wState,\"/api/wheel/bet\":wBet,\"/api/promo\":mPromo,\"/api/market/lots\":mLots,\"/api/market/list\":mList,\"/api/market/buy\":mBuy,\"/api/market/cancel\":mCancel};\nfunction verify(init){\n  try{\n    const p=new URLSearchParams(init),hash=p.get(\"hash\");p.delete(\"hash\");\n    if(!hash)return null;\n    const s=[...p.entries()].map(([k,v])=>k+\"=\"+v).sort().join(\"\\n\");\n    const key=crypto.createHmac(\"sha256\",\"WebAppData\").update(BOT_TOKEN).digest();\n    if(crypto.createHmac(\"sha256\",key).update(s).digest(\"hex\")!==hash)return null;\n    if(Date.now()/1000-Number(p.get(\"auth_date\")||0)>86400*3)return null;\n    return JSON.parse(p.get(\"user\"));\n  }catch(e){return null}\n}\nconst clean=s=>String(s||\"Игрок\").replace(/[\u003c>\"&]/g,\"\").slice(0,24)||\"Игрок\";\nfunction sync(b){\n  let id,name=clean(b.name);\n  if(BOT_TOKEN){\n    const u=verify(b.initData||\"\");if(!u)return null;\n    id=\"tg\"+u.id;if(!b.name||b.name===\"Игрок\")name=clean(u.first_name);\n  }else{\n    id=\"w\"+String(b.id||\"\").replace(/[^a-z0-9]/gi,\"\").slice(0,16);if(id===\"w\")return null;\n  }\n  const now=Date.now();let bal=Number(b.bal);if(!isFinite(bal)||bal\u003c0)bal=0;\n  const me=P[id]||(P[id]={bal:0,seen:now});\n  ackBox(id,me,b.ack);\n  if(b.restore){me.seen=now;dirty=true}\n  else{\n    // простая защита: баланс не может расти быстрее разумного темпа\n    const dt=Math.max(1,(now-me.seen)/1000),max=me.bal+dt*30+400;\n    me.bal=Math.min(bal,max);me.name=name;me.av=String(b.av||\"\").slice(0,10);me.seen=now;dirty=true;\n    // сохраняем полный прогресс игрока, чтобы вернуть его, если у клиента пропал localStorage\n    if(b.st&&typeof b.st===\"object\"&&!Array.isArray(b.st))me.st=Object.assign({},b.st,{bal:me.bal});\n  }\n  const all=Object.entries(P).sort((a,b)=>b[1].bal-a[1].bal);\n  const rank=all.findIndex(x=>x[0]===id)+1;\n  return{\n    inbox:boxOf(id),\n    st:b.restore?(me.st||null):undefined,\n    ph:b.restore&&me.pv?readPhoto(id):undefined,\n    online:all.filter(x=>now-x[1].seen\u003cONLINE_MS).length,total:all.length,me:rank,\n    top:all.slice(0,50).map(([k,v])=>({name:v.name||\"Игрок\",bal:v.bal,av:v.av,u:pub(k),pu:v.pv?pub(k):undefined,pv:v.pv,on:now-v.seen\u003cONLINE_MS,me:k===id}))\n  };\n}\n// публичный профиль игрока: только безопасные поля, всё из клиентского снимка проверяется и ограничивается\nlet PUBMAP={},PUBN=0;\nfunction byPub(p){\n  const keys=Object.keys(P);\n  if(PUBN!==keys.length||!PUBMAP[p]||!P[PUBMAP[p]]){PUBMAP={};for(const x of keys)PUBMAP[pub(x)]=x;PUBN=keys.length}\n  return PUBMAP[p]||null;\n}\nfunction profile(p){\n  const k=byPub(p);if(!k)return null;\n  const v=P[k],st=v.st&&typeof v.st===\"object\"?v.st:{},pr=st.prof&&typeof st.prof===\"object\"?st.prof:{};\n  const gid=x=>/^[a-z0-9]{1,16}$/.test(String(x||\"\"))?String(x):\"\";\n  const num=(x,a,b)=>Math.min(b,Math.max(a,Number(x)||0));\n  const own=st.own&&typeof st.own===\"object\"&&!Array.isArray(st.own)?Object.keys(st.own).filter(gid).slice(0,100):[];\n  // номера всех копий каждого подарка (до 10 на подарок), чтобы в чужом профиле были видны одинаковые NFT\n  const cp={};\n  for(const id of own){\n    let a=st.cp&&typeof st.cp===\"object\"&&Array.isArray(st.cp[id])?st.cp[id]:[st.own[id]];\n    a=a.map(Number).filter(v=>Number.isInteger(v)&&v>=1&&v\u003c=1e7).slice(0,10);\n    if(!a.length)a=[Math.max(1,Math.min(1e7,Math.floor(Number(st.own[id])||1)))];\n    cp[id]=a;\n  }\n  const bg=(Array.isArray(pr.bg)?pr.bg:[]).slice(0,8).map(o=>({id:gid(o&&o.id),x:num(o&&o.x,0,100),y:num(o&&o.y,0,100),r:num(o&&o.r,-180,180)})).filter(o=>o.id);\n  const tot=Math.max(0,Number(st.tot)||0);\n  return{\n    name:v.name||\"Игрок\",bal:v.bal||0,on:Date.now()-v.seen\u003cONLINE_MS,\n    pu:v.pv?pub(k):undefined,pv:v.pv,av:gid(v.av),\n    user:/^[a-z][a-z0-9_]{4,19}$/.test(String(pr.user||\"\"))?pr.user:\"\",\n    num:gid(pr.num),st:gid(pr.st),col:/^[a-z]{3,10}$/.test(String(pr.col||\"\"))?pr.col:\"\",bg,own,cp,lv:Math.floor(Math.sqrt(tot/3))+1\n  };\n}\n// сохранить базу при остановке сервера, чтобы не терять последние секунды прогресса\nfunction flush(){try{fs.writeFileSync(DB,JSON.stringify(P))}catch(e){}try{fs.writeFileSync(MK_DB,JSON.stringify(M))}catch(e){}}\nasync function shutdown(){\n  flush();\n  if(REMOTE&&ready){try{await Promise.race([(async()=>{if(saving)await saving;await persist(true)})(),new Promise(r=>setTimeout(r,8000))])}catch(e){}}\n  process.exit(0);\n}\nprocess.on(\"SIGTERM\",shutdown);\nprocess.on(\"SIGINT\",shutdown);\nconst server=http.createServer((req,res)=>{\n  const h={\"Access-Control-Allow-Origin\":\"*\",\"Access-Control-Allow-Headers\":\"Content-Type\"};\n  if(req.method===\"GET\"&&req.url===\"/healthz\"){res.writeHead(200,{...h,\"Content-Type\":\"application/json\",\"Cache-Control\":\"no-store\"});return res.end(JSON.stringify({ok:1,storage:REMOTE?\"upstash\":\"disk\",players:Object.keys(P).length,lots:M.lots.length}))}\n  if(req.method===\"OPTIONS\"){res.writeHead(204,h);return res.end()}\n  if(req.method===\"POST\"&&req.url===\"/api/sync\"){\n    let d=\"\";req.on(\"data\",c=>{d+=c;if(d.length>65536)req.destroy()});\n    req.on(\"end\",async()=>{\n      let out=null;\n      try{\n        const body=JSON.parse(d);out=sync(body);\n        if(out&&out.ph===null&&REMOTE){const pid=who(body);const bf=pid?await remotePhoto(pub(pid)):null;if(bf)out.ph=\"data:image/jpeg;base64,\"+bf.toString(\"base64\")}\n      }catch(e){}\n      res.writeHead(out?200:400,{...h,\"Content-Type\":\"application/json\"});res.end(JSON.stringify(out||{error:1}));\n    });return;\n  }\n  if(req.method===\"POST\"&&req.url===\"/api/photo\"){\n    let d=\"\";req.on(\"data\",c=>{d+=c;if(d.length>150000)req.destroy()});\n    req.on(\"end\",()=>{\n      let ok=false;try{ok=setPhoto(JSON.parse(d))}catch(e){}\n      res.writeHead(ok?200:400,{...h,\"Content-Type\":\"application/json\"});res.end(JSON.stringify(ok?{ok:1}:{error:1}));\n    });return;\n  }\n  if(req.method===\"POST\"&&MROUTES[req.url]){\n    const fn=MROUTES[req.url];let d=\"\";req.on(\"data\",c=>{d+=c;if(d.length>65536)req.destroy()});\n    req.on(\"end\",()=>{\n      let out=null;try{out=fn(JSON.parse(d))}catch(e){}\n      res.writeHead(out?200:400,{...h,\"Content-Type\":\"application/json\",\"Cache-Control\":\"no-store\"});res.end(JSON.stringify(out||{error:1}));\n    });return;\n  }\n  const qm=req.method===\"GET\"&&/^\\/api\\/profile\\/([a-f0-9]{16})(\\?.*)?$/.exec(req.url);\n  if(qm){\n    const out=profile(qm[1]);\n    res.writeHead(out?200:404,{...h,\"Content-Type\":\"application/json\",\"Cache-Control\":\"no-store\"});return res.end(JSON.stringify(out||{error:1}));\n  }\n  const pm=req.method===\"GET\"&&/^\\/api\\/photo\\/([a-f0-9]{16})\\.jpg(\\?.*)?$/.exec(req.url);\n  if(pm){\n    const send=buf=>{res.writeHead(200,{...h,\"Content-Type\":\"image/jpeg\",\"Cache-Control\":\"public, max-age=31536000, immutable\",\"X-Content-Type-Options\":\"nosniff\"});res.end(buf)};\n    fs.readFile(path.join(PH,pm[1]+\".jpg\"),async(e,buf)=>{\n      if(!e)return send(buf);\n      const rb=await remotePhoto(pm[1]);\n      if(rb)return send(rb);\n      res.writeHead(404,h);res.end();\n    });return;\n  }\n  if(req.method===\"GET\"&&(req.url===\"/\"||req.url.startsWith(\"/?\"))){\n    res.writeHead(200,{\"Content-Type\":\"text/html; charset=utf-8\"});return fs.createReadStream(path.join(__dirname,\"index.html\")).pipe(res);\n  }\n  res.writeHead(404);res.end();\n});\n// Важно: с Upstash сервер начинает работать только после успешной загрузки данных. Иначе пустая база могла бы затереть сохранённую.\n(async()=>{\n  if(REMOTE){\n    for(let i=1;;i++){\n      try{await loadRemote();break}\n      catch(e){\n        console.error(\"Upstash: не удалось загрузить данные (\"+i+\"/5):\",e.message);\n        if(i>=5){console.error(\"Останавливаюсь, чтобы не затереть данные пустой базой. Проверьте UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN.\");process.exit(1)}\n        await new Promise(r=>setTimeout(r,2000*i));\n      }\n    }\n    ready=true;\n  }\n  server.listen(PORT,()=>console.log(\"http://localhost:\"+PORT+(REMOTE?\"  (хранилище: Upstash)\":\"  (хранилище: файлы)\")));\n})();\n";
-const ZIP64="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";
-const $=s=>document.querySelector(s);
-const msg=(t,c)=>{const m=$("#msg");m.textContent=t;m.className=c||""};
-$("#pv").textContent=CODE.slice(0,2500)+"\n\n… (весь код в файле)";
-let DL=null,tried=false;
-claude.use("downloads").then(d=>{DL=d;tried=true;if(!d)msg("Сохранение файлов здесь недоступно. Открой эту страницу в Chrome или нажми «Скопировать весь код».","er")}).catch(()=>{tried=true;msg("Сохранение файлов здесь недоступно. Открой эту страницу в Chrome или нажми «Скопировать весь код».","er")});
-function zipBytes(){const b=atob(ZIP64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-function save(name,data){
-  if(!DL){msg(tried?"Сохранение недоступно, нажми «Скопировать весь код».":"Подожди секунду и нажми ещё раз.","er");return}
-  DL.save({filename:name,data}).then(()=>msg("Готово: "+name+" сохранён в загрузки.","ok")).catch(e=>{
-    const c=e&&e.code;
-    if(c==="declined")msg("Сохранение отменено.","er");
-    else if(c==="host_unavailable")msg("Это приложение не умеет сохранять файлы. Открой страницу в Chrome или скопируй код.","er");
-    else msg("Не удалось сохранить"+(c?" ("+c+")":"")+". Нажми «Скопировать весь код».","er");
-  });
+// Запуск: BOT_TOKEN=123:ABC node server.js   (Node 18+, без зависимостей)
+const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
+const PORT=process.env.PORT||3000,BOT_TOKEN=process.env.BOT_TOKEN||"";
+const DB=path.join(process.env.DATA_DIR||__dirname,"players.json");
+const ONLINE_MS=45000;
+const PH=path.join(process.env.DATA_DIR||__dirname,"photos");
+try{fs.mkdirSync(PH,{recursive:true})}catch(e){}
+// публичный id для ссылки на фото (настоящий id игрока наружу не отдаём)
+const pub=id=>crypto.createHash("sha256").update("ph:"+id).digest("hex").slice(0,16);
+function who(b){
+  if(BOT_TOKEN){const u=verify(b.initData||"");return u?"tg"+u.id:null}
+  const id="w"+String(b.id||"").replace(/[^a-z0-9]/gi,"").slice(0,16);return id==="w"?null:id;
 }
-$("#zip").onclick=()=>save("server.zip",zipBytes());
-$("#txt").onclick=()=>save("server.txt",CODE);
-$("#cp").onclick=async()=>{
-  try{await navigator.clipboard.writeText(CODE);msg("Код скопирован. Вставь его в server.js на GitHub.","ok")}
-  catch(e){const t=document.createElement("textarea");t.value=CODE;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();
-    try{document.execCommand("copy");msg("Код скопирован. Вставь его в server.js на GitHub.","ok")}catch(x){msg("Не удалось скопировать.","er")}t.remove()}
+function setPhoto(b){
+  const id=who(b);if(!id||!P[id])return false;
+  const me=P[id],f=path.join(PH,pub(id)+".jpg");
+  if(b.ph===""){try{fs.unlinkSync(f)}catch(e){}if(REMOTE)rbg(["HDEL",K_PHOTOS,pub(id)]);delete me.pv;dirty=true;return true}
+  const m=/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.ph||""));
+  if(!m||m[1].length>120000)return false;
+  const buf=Buffer.from(m[1],"base64");
+  if(buf.length<4||buf[0]!==0xFF||buf[1]!==0xD8)return false;
+  fs.writeFileSync(f,buf);if(REMOTE)rbg(["HSET",K_PHOTOS,pub(id),m[1]]);me.pv=Date.now().toString(36);dirty=true;return true;
+}
+function readPhoto(id){
+  try{return "data:image/jpeg;base64,"+fs.readFileSync(path.join(PH,pub(id)+".jpg")).toString("base64")}catch(e){return null}
+}
+let P={};try{P=JSON.parse(fs.readFileSync(DB,"utf8"))}catch(e){}
+let dirty=false;
+setInterval(()=>{if(dirty){dirty=false;fs.writeFile(DB,JSON.stringify(P),()=>{})}},10000);
+// ===== ОНЛАЙН МАРКЕТ =====
+// Лоты хранятся в market.json. Подарок на время продажи "лежит" на сервере (эскроу).
+// Деньги продавцу и подарок покупателю приходят через почтовый ящик (inbox): клиент забирает записи при sync
+// и подтверждает их (ack), поэтому ничего не теряется, даже если ответ на запрос потерялся.
+const MK_DB=path.join(process.env.DATA_DIR||__dirname,"market.json");
+let M={lots:[],inbox:{},used:[]};
+try{const o=JSON.parse(fs.readFileSync(MK_DB,"utf8"));if(o&&Array.isArray(o.lots))M=Object.assign(M,o)}catch(e){}
+let mdirty=false;
+setInterval(()=>{if(mdirty){mdirty=false;fs.writeFile(MK_DB,JSON.stringify(M),()=>{})}},3000);
+
+// ===== ВНЕШНЕЕ ХРАНИЛИЩЕ (Upstash Redis, REST) =====
+// На бесплатном Render диск временный: файлы стираются при каждом рестарте/деплое/засыпании.
+// Если заданы UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN, игроки, маркет и фото дополнительно сохраняются в Upstash
+// и при старте загружаются оттуда. Без этих переменных сервер работает как раньше (только файлы).
+const RURL=(process.env.UPSTASH_REDIS_REST_URL||"").replace(/\/+$/,""),RTOK=process.env.UPSTASH_REDIS_REST_TOKEN||"";
+const REMOTE=!!(RURL&&RTOK);
+// префикс ключей: чтобы данные игры не пересекались с другими данными в той же базе Upstash
+const RP=(process.env.UPSTASH_PREFIX||"tonclk:");
+const K_PLAYERS=RP+"players",K_MARKET=RP+"market",K_PHOTOS=RP+"photos";
+const SAVE_EVERY=Math.max(10,Number(process.env.SAVE_EVERY_SEC)||60)*1000; // как часто сохранять изменения игроков
+async function rpost(p,body){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(RURL+p,{method:"POST",headers:{Authorization:"Bearer "+RTOK,"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl.signal});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error("HTTP "+r.status+(j&&j.error?" "+j.error:""));
+    return j;
+  }finally{clearTimeout(t)}
+}
+async function rcmd(a){const j=await rpost("",a);if(j&&j.error)throw new Error(j.error);return j?j.result:null}
+async function rtx(list){ // несколько команд атомарно (MULTI/EXEC)
+  const j=await rpost("/multi-exec",list);
+  if(!Array.isArray(j))throw new Error("bad reply");
+  const e=j.find(x=>x&&x.error);if(e)throw new Error(e.error);
+  return j.map(x=>x&&x.result);
+}
+const rpairs=v=>{const o={};if(Array.isArray(v)){for(let i=0;i+1<v.length;i+=2)o[v[i]]=v[i+1]}else if(v&&typeof v==="object")Object.assign(o,v);return o};
+let lastSaved={},lastM=null,lastPSave=0,saving=null,ready=!REMOTE;
+async function loadRemote(){
+  const pl=rpairs(await rcmd(["HGETALL",K_PLAYERS])),mk=await rcmd(["GET",K_MARKET]);
+  const np={};let bad=0;
+  for(const [k,v] of Object.entries(pl)){try{const o=JSON.parse(v);if(o&&typeof o==="object"){np[k]=o;lastSaved[k]=v}}catch(e){bad++}}
+  if(Object.keys(np).length){P=np;console.log("Игроков загружено из Upstash:",Object.keys(np).length+(bad?" (битых пропущено: "+bad+")":""))}
+  else console.log("В Upstash игроков пока нет"+(Object.keys(P).length?", отправим локальные данные":""));
+  if(mk){try{const o=JSON.parse(mk);if(o&&Array.isArray(o.lots)){M=Object.assign({lots:[],inbox:{},used:[]},o);lastM=mk;console.log("Маркет загружен из Upstash, лотов:",M.lots.length)}}catch(e){console.error("market parse:",e.message)}}
+  else console.log("В Upstash маркета пока нет");
+}
+// сохраняем только изменившихся игроков (одна команда HSET) и маркет; ничего не теряется при сбое: повторим на следующем тике
+function persist(force){
+  if(!REMOTE||!ready)return Promise.resolve();
+  if(saving)return saving;
+  saving=(async()=>{
+    const now=Date.now(),mj=JSON.stringify(M),mCh=mj!==lastM,dueP=force||mCh||now-lastPSave>=SAVE_EVERY;
+    if(!dueP)return;
+    const cmds=[],ch={};
+    const arr=[];for(const id of Object.keys(P)){const j=JSON.stringify(P[id]);if(lastSaved[id]!==j){ch[id]=j;arr.push(id,j)}}
+    if(arr.length)cmds.push(["HSET",K_PLAYERS,...arr]);
+    if(mCh)cmds.push(["SET",K_MARKET,mj]);
+    if(!cmds.length){lastPSave=now;return}
+    try{await rtx(cmds);Object.assign(lastSaved,ch);if(mCh)lastM=mj;lastPSave=now}
+    catch(e){console.error("Upstash: не удалось сохранить, повторим:",e.message)}
+  })().finally(()=>{saving=null});
+  return saving;
+}
+setInterval(()=>{persist(false)},3000);
+// фото: небольшие фоновые записи с повтором
+async function rbg(cmd,n=3){for(let i=0;i<n;i++){try{await rcmd(cmd);return}catch(e){if(i===n-1)console.error("Upstash фото:",e.message);else await new Promise(r=>setTimeout(r,1500*(i+1)))}}}
+async function remotePhoto(pubId){
+  if(!REMOTE||!ready)return null;
+  try{
+    const v=await rcmd(["HGET",K_PHOTOS,pubId]);if(typeof v!=="string")return null;
+    const buf=Buffer.from(v,"base64");if(buf.length<4||buf[0]!==0xFF||buf[1]!==0xD8)return null;
+    try{fs.writeFileSync(path.join(PH,pubId+".jpg"),buf)}catch(e){}
+    return buf;
+  }catch(e){return null}
+}
+const MAX_LOTS=20,MAX_PRICE=1e7;
+const gidOk=x=>/^[a-z0-9]{1,16}$/.test(String(x||""));
+const r2=v=>Math.round(v*100)/100;
+const boxOf=id=>(M.inbox[id]||[]).slice(0,50);
+function boxPush(id,e){(M.inbox[id]||(M.inbox[id]=[])).push(e);mdirty=true}
+// клиент подтверждает полученные записи: они удаляются, а деньги от продаж попадают в учтённый баланс
+function ackBox(id,me,ack){
+  const box=M.inbox[id];if(!box||!Array.isArray(ack)||!ack.length)return;
+  const set=new Set(ack.slice(0,200).map(String));
+  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin")me.bal+=e.amt;return false});
+  if(left.length)M.inbox[id]=left;else delete M.inbox[id];
+  mdirty=dirty=true;
+}
+// тот же ограничитель роста баланса, что и в sync
+function clampBal(me,bal,now){
+  if(!isFinite(bal)||bal<0)bal=0;
+  const dt=Math.max(1,(now-me.seen)/1000),max=me.bal+dt*30+400;
+  me.bal=Math.min(bal,max);me.seen=now;
+}
+function stRemove(me,g,sn){
+  const st=me.st;if(!st||typeof st!=="object")return;
+  if(st.cp&&Array.isArray(st.cp[g])){
+    st.cp[g]=st.cp[g].filter(v=>Number(v)!==sn);
+    if(!st.cp[g].length){delete st.cp[g];if(st.own)delete st.own[g]}else if(st.own)st.own[g]=st.cp[g][0];
+  }else if(st.own&&Number(st.own[g])===sn)delete st.own[g];
+}
+function mAuth(b){const id=who(b);if(!id||!P[id])return null;ackBox(id,P[id],b.ack);return id}
+function mLots(b){
+  const id=mAuth(b);if(!id)return null;
+  return{ok:1,inbox:boxOf(id),lots:M.lots.slice(-300).reverse().map(l=>{
+    const v=P[l.s]||{};
+    return{k:l.k,g:l.g,sn:l.sn,price:l.price,t:l.t,mine:l.s===id,name:v.name||"Игрок",u:pub(l.s),pu:v.pv?pub(l.s):undefined,pv:v.pv}
+  })};
+}
+function mList(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id];
+  const g=String(b.g||""),sn=Number(b.sn),price=r2(Number(b.price)),k=String(b.k||"").replace(/[^a-z0-9]/gi,"").slice(0,24);
+  if(!gidOk(g)||!Number.isInteger(sn)||sn<1||sn>1e7||!k)return{ok:0,err:"bad"};
+  if(M.used.includes(k)||M.lots.some(l=>l.k===k))return{ok:1,dup:1,inbox:boxOf(id)}; // повтор того же запроса
+  if(!(price>=0.01&&price<=MAX_PRICE))return{ok:0,err:"price"};
+  if(M.lots.filter(l=>l.s===id).length>=MAX_LOTS)return{ok:0,err:"limit"};
+  if(M.lots.some(l=>l.s===id&&l.g===g&&l.sn===sn))return{ok:0,err:"dup"};
+  // владение проверяем по свежему снимку прогресса игрока (клиент делает sync перед выставлением)
+  const st=me.st&&typeof me.st==="object"?me.st:{};
+  const arr=st.cp&&Array.isArray(st.cp[g])?st.cp[g]:(st.own&&st.own[g]?[st.own[g]]:[]);
+  if(!arr.map(Number).includes(sn))return{ok:0,err:"own"};
+  stRemove(me,g,sn);
+  M.lots.push({k,s:id,g,sn,price,t:Date.now()});
+  M.used.push(k);if(M.used.length>5000)M.used.splice(0,1000);
+  mdirty=dirty=true;
+  return{ok:1,inbox:boxOf(id)};
+}
+function mBuy(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id];
+  const i=M.lots.findIndex(l=>l.k===String(b.lot||""));
+  if(i<0)return{ok:0,err:"gone"};
+  const l=M.lots[i];
+  if(l.s===id)return{ok:0,err:"mine"};
+  clampBal(me,Number(b.bal),Date.now());
+  if(me.bal<l.price)return{ok:0,err:"bal"};
+  me.bal-=l.price;
+  M.lots.splice(i,1);
+  boxPush(id,{k:"b"+l.k,t:"buy",g:l.g,sn:l.sn,cost:l.price});
+  boxPush(l.s,{k:"s"+l.k,t:"sold",g:l.g,sn:l.sn,amt:l.price});
+  mdirty=dirty=true;
+  return{ok:1,inbox:boxOf(id)};
+}
+function mCancel(b){
+  const id=mAuth(b);if(!id)return null;
+  const i=M.lots.findIndex(l=>l.k===String(b.lot||"")&&l.s===id);
+  if(i<0)return{ok:0,err:"gone"};
+  const l=M.lots.splice(i,1)[0];
+  boxPush(id,{k:"r"+l.k,t:"ret",g:l.g,sn:l.sn});
+  mdirty=true;
+  return{ok:1,inbox:boxOf(id)};
+}
+// ===== ПРОМОКОДЫ =====
+// код (в нижнем регистре) -> сколько TON даёт. Каждый код одноразовый для каждого игрока. Чтобы добавить новый, допишите строку.
+const PROMOS={
+  click:50,
 };
-</script></body></html>
+function mPromo(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id];
+  const c=String(b.code||"").trim().toLowerCase().slice(0,40);
+  if(!Object.prototype.hasOwnProperty.call(PROMOS,c))return{ok:0,err:"bad"};
+  if(!Array.isArray(me.promos))me.promos=[];
+  if(me.promos.includes(c))return{ok:0,err:"used"};
+  me.promos.push(c);
+  boxPush(id,{k:"p_"+c,t:"promo",amt:PROMOS[c]});
+  mdirty=dirty=true;
+  return{ok:1,amt:PROMOS[c],inbox:boxOf(id)};
+}
+// ===== ОНЛАЙН КОЛЕСО =====
+// Одна общая комната. Первая ставка запускает таймер WAIT мс, потом колесо крутится SPIN мс. Победитель случайный (шанс пропорционален ставке) и забирает весь банк.
+// Ставка списывается сразу, выигрыш приходит через почтовый ящик (inbox) после окончания вращения. Состояние хранится в M.wheel (сохраняется в Upstash вместе с маркетом).
+const W_WAIT=15000,W_SPIN=7000,W_SHOW=6000,W_MAX=5,W_MIN=1;
+function wGet(){if(!M.wheel||typeof M.wheel!=="object"||!Array.isArray(M.wheel.bets)){M.wheel={n:(M.wheel&&M.wheel.n)|0||1,ph:"idle",bets:[],q:0,hist:[]}}if(!Array.isArray(M.wheel.hist))M.wheel.hist=[];return M.wheel}
+function wReset(R){R.n++;R.ph="idle";R.bets=[];R.q=0;delete R.t0;delete R.se;delete R.th;delete R.win;mdirty=true}
+function wStep(now){
+  const R=wGet();
+  if(R.ph==="wait"&&now>=R.t0){
+    const pot=R.bets.reduce((a,b)=>a+b.amt,0),th=crypto.randomInt(0,3600000)/10000;
+    let c=0,win=R.bets.length-1;
+    for(let i=0;i<R.bets.length;i++){c+=R.bets[i].amt/pot*360;if(th<c){win=i;break}}
+    R.ph="spin";R.th=th;R.win=win;R.se=now+W_SPIN;mdirty=true;
+  }
+  if(R.ph==="spin"&&now>=R.se){
+    const pot=R.bets.reduce((a,b)=>a+b.amt,0),w=R.bets[R.win];
+    boxPush(w.id,{k:"ww"+R.n,t:"wwin",amt:pot/100});
+    R.hist.push({name:w.name,amt:pot/100,n:R.bets.length});if(R.hist.length>10)R.hist.splice(0,R.hist.length-10);
+    R.ph="done";mdirty=dirty=true;
+  }
+  if(R.ph==="done"&&now>=R.se+W_SHOW)wReset(R);
+}
+setInterval(()=>{if(ready)try{wStep(Date.now())}catch(e){console.error("wheel:",e.message)}},300);
+function wView(id,now){
+  const R=wGet(),spun=R.ph==="spin"||R.ph==="done";
+  return{n:R.n,ph:R.ph,tl:R.ph==="wait"?Math.max(0,R.t0-now):0,sl:R.ph==="spin"?Math.max(0,R.se-now):0,
+    th:spun?R.th:undefined,win:spun?R.win:undefined,max:W_MAX,min:W_MIN,wait:W_WAIT/1000,
+    bets:R.bets.map(b=>({name:b.name,amt:b.amt/100,me:b.id===id})),
+    hist:R.hist.slice(-6).reverse().map(h=>({name:h.name,amt:h.amt,n:h.n}))};
+}
+function wState(b){
+  const id=mAuth(b);if(!id)return null;
+  const now=Date.now();wStep(now);
+  return{ok:1,inbox:boxOf(id),w:wView(id,now)};
+}
+function wBet(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id],now=Date.now();
+  wStep(now);let R=wGet();
+  if(R.ph==="done"){wReset(R)}
+  if(R.ph==="spin")return{ok:0,err:"spin",inbox:boxOf(id),w:wView(id,now)};
+  const cents=Math.floor(Number(b.amt)*100+1e-6);
+  if(!(cents>=W_MIN*100&&cents<=1e9))return{ok:0,err:"amt",inbox:boxOf(id),w:wView(id,now)};
+  let mine=R.bets.find(x=>x.id===id);
+  if(!mine&&R.bets.length>=W_MAX)return{ok:0,err:"full",inbox:boxOf(id),w:wView(id,now)};
+  clampBal(me,Number(b.bal),now);
+  if(me.bal*100<cents-1e-6)return{ok:0,err:"bal",inbox:boxOf(id),w:wView(id,now)};
+  me.bal-=cents/100;
+  if(mine){mine.amt+=cents;mine.name=clean(me.name)}else R.bets.push({id,name:clean(me.name),amt:cents});
+  if(R.ph==="idle"){R.ph="wait";R.t0=now+W_WAIT}
+  boxPush(id,{k:"wb"+R.n+"_"+(++R.q),t:"wbet",cost:cents/100});
+  mdirty=dirty=true;
+  return{ok:1,inbox:boxOf(id),w:wView(id,now)};
+}
+const MROUTES={"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet};
+function verify(init){
+  try{
+    const p=new URLSearchParams(init),hash=p.get("hash");p.delete("hash");
+    if(!hash)return null;
+    const s=[...p.entries()].map(([k,v])=>k+"="+v).sort().join("\n");
+    const key=crypto.createHmac("sha256","WebAppData").update(BOT_TOKEN).digest();
+    if(crypto.createHmac("sha256",key).update(s).digest("hex")!==hash)return null;
+    if(Date.now()/1000-Number(p.get("auth_date")||0)>86400*3)return null;
+    return JSON.parse(p.get("user"));
+  }catch(e){return null}
+}
+const clean=s=>String(s||"Игрок").replace(/[<>"&]/g,"").slice(0,24)||"Игрок";
+function sync(b){
+  let id,name=clean(b.name);
+  if(BOT_TOKEN){
+    const u=verify(b.initData||"");if(!u)return null;
+    id="tg"+u.id;if(!b.name||b.name==="Игрок")name=clean(u.first_name);
+  }else{
+    id="w"+String(b.id||"").replace(/[^a-z0-9]/gi,"").slice(0,16);if(id==="w")return null;
+  }
+  const now=Date.now();let bal=Number(b.bal);if(!isFinite(bal)||bal<0)bal=0;
+  const me=P[id]||(P[id]={bal:0,seen:now});
+  ackBox(id,me,b.ack);
+  if(b.restore){me.seen=now;dirty=true}
+  else{
+    // простая защита: баланс не может расти быстрее разумного темпа
+    const dt=Math.max(1,(now-me.seen)/1000),max=me.bal+dt*30+400;
+    me.bal=Math.min(bal,max);me.name=name;me.av=String(b.av||"").slice(0,10);me.seen=now;dirty=true;
+    // сохраняем полный прогресс игрока, чтобы вернуть его, если у клиента пропал localStorage
+    if(b.st&&typeof b.st==="object"&&!Array.isArray(b.st))me.st=Object.assign({},b.st,{bal:me.bal});
+  }
+  const all=Object.entries(P).sort((a,b)=>b[1].bal-a[1].bal);
+  const rank=all.findIndex(x=>x[0]===id)+1;
+  return{
+    inbox:boxOf(id),
+    st:b.restore?(me.st||null):undefined,
+    ph:b.restore&&me.pv?readPhoto(id):undefined,
+    online:all.filter(x=>now-x[1].seen<ONLINE_MS).length,total:all.length,me:rank,
+    top:all.slice(0,50).map(([k,v])=>({name:v.name||"Игрок",bal:v.bal,av:v.av,u:pub(k),pu:v.pv?pub(k):undefined,pv:v.pv,on:now-v.seen<ONLINE_MS,me:k===id}))
+  };
+}
+// публичный профиль игрока: только безопасные поля, всё из клиентского снимка проверяется и ограничивается
+let PUBMAP={},PUBN=0;
+function byPub(p){
+  const keys=Object.keys(P);
+  if(PUBN!==keys.length||!PUBMAP[p]||!P[PUBMAP[p]]){PUBMAP={};for(const x of keys)PUBMAP[pub(x)]=x;PUBN=keys.length}
+  return PUBMAP[p]||null;
+}
+function profile(p){
+  const k=byPub(p);if(!k)return null;
+  const v=P[k],st=v.st&&typeof v.st==="object"?v.st:{},pr=st.prof&&typeof st.prof==="object"?st.prof:{};
+  const gid=x=>/^[a-z0-9]{1,16}$/.test(String(x||""))?String(x):"";
+  const num=(x,a,b)=>Math.min(b,Math.max(a,Number(x)||0));
+  const own=st.own&&typeof st.own==="object"&&!Array.isArray(st.own)?Object.keys(st.own).filter(gid).slice(0,100):[];
+  // номера всех копий каждого подарка (до 10 на подарок), чтобы в чужом профиле были видны одинаковые NFT
+  const cp={};
+  for(const id of own){
+    let a=st.cp&&typeof st.cp==="object"&&Array.isArray(st.cp[id])?st.cp[id]:[st.own[id]];
+    a=a.map(Number).filter(v=>Number.isInteger(v)&&v>=1&&v<=1e7).slice(0,10);
+    if(!a.length)a=[Math.max(1,Math.min(1e7,Math.floor(Number(st.own[id])||1)))];
+    cp[id]=a;
+  }
+  const bg=(Array.isArray(pr.bg)?pr.bg:[]).slice(0,8).map(o=>({id:gid(o&&o.id),x:num(o&&o.x,0,100),y:num(o&&o.y,0,100),r:num(o&&o.r,-180,180)})).filter(o=>o.id);
+  const tot=Math.max(0,Number(st.tot)||0);
+  return{
+    name:v.name||"Игрок",bal:v.bal||0,on:Date.now()-v.seen<ONLINE_MS,
+    pu:v.pv?pub(k):undefined,pv:v.pv,av:gid(v.av),
+    user:/^[a-z][a-z0-9_]{4,19}$/.test(String(pr.user||""))?pr.user:"",
+    num:gid(pr.num),st:gid(pr.st),col:/^[a-z]{3,10}$/.test(String(pr.col||""))?pr.col:"",bg,own,cp,lv:Math.floor(Math.sqrt(tot/3))+1
+  };
+}
+// сохранить базу при остановке сервера, чтобы не терять последние секунды прогресса
+function flush(){try{fs.writeFileSync(DB,JSON.stringify(P))}catch(e){}try{fs.writeFileSync(MK_DB,JSON.stringify(M))}catch(e){}}
+async function shutdown(){
+  flush();
+  if(REMOTE&&ready){try{await Promise.race([(async()=>{if(saving)await saving;await persist(true)})(),new Promise(r=>setTimeout(r,8000))])}catch(e){}}
+  process.exit(0);
+}
+process.on("SIGTERM",shutdown);
+process.on("SIGINT",shutdown);
+const server=http.createServer((req,res)=>{
+  const h={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type"};
+  if(req.method==="GET"&&req.url==="/healthz"){res.writeHead(200,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});return res.end(JSON.stringify({ok:1,storage:REMOTE?"upstash":"disk",players:Object.keys(P).length,lots:M.lots.length}))}
+  if(req.method==="OPTIONS"){res.writeHead(204,h);return res.end()}
+  if(req.method==="POST"&&req.url==="/api/sync"){
+    let d="";req.on("data",c=>{d+=c;if(d.length>65536)req.destroy()});
+    req.on("end",async()=>{
+      let out=null;
+      try{
+        const body=JSON.parse(d);out=sync(body);
+        if(out&&out.ph===null&&REMOTE){const pid=who(body);const bf=pid?await remotePhoto(pub(pid)):null;if(bf)out.ph="data:image/jpeg;base64,"+bf.toString("base64")}
+      }catch(e){}
+      res.writeHead(out?200:400,{...h,"Content-Type":"application/json"});res.end(JSON.stringify(out||{error:1}));
+    });return;
+  }
+  if(req.method==="POST"&&req.url==="/api/photo"){
+    let d="";req.on("data",c=>{d+=c;if(d.length>150000)req.destroy()});
+    req.on("end",()=>{
+      let ok=false;try{ok=setPhoto(JSON.parse(d))}catch(e){}
+      res.writeHead(ok?200:400,{...h,"Content-Type":"application/json"});res.end(JSON.stringify(ok?{ok:1}:{error:1}));
+    });return;
+  }
+  if(req.method==="POST"&&MROUTES[req.url]){
+    const fn=MROUTES[req.url];let d="";req.on("data",c=>{d+=c;if(d.length>65536)req.destroy()});
+    req.on("end",()=>{
+      let out=null;try{out=fn(JSON.parse(d))}catch(e){}
+      res.writeHead(out?200:400,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});res.end(JSON.stringify(out||{error:1}));
+    });return;
+  }
+  const qm=req.method==="GET"&&/^\/api\/profile\/([a-f0-9]{16})(\?.*)?$/.exec(req.url);
+  if(qm){
+    const out=profile(qm[1]);
+    res.writeHead(out?200:404,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});return res.end(JSON.stringify(out||{error:1}));
+  }
+  const pm=req.method==="GET"&&/^\/api\/photo\/([a-f0-9]{16})\.jpg(\?.*)?$/.exec(req.url);
+  if(pm){
+    const send=buf=>{res.writeHead(200,{...h,"Content-Type":"image/jpeg","Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"});res.end(buf)};
+    fs.readFile(path.join(PH,pm[1]+".jpg"),async(e,buf)=>{
+      if(!e)return send(buf);
+      const rb=await remotePhoto(pm[1]);
+      if(rb)return send(rb);
+      res.writeHead(404,h);res.end();
+    });return;
+  }
+  if(req.method==="GET"&&(req.url==="/"||req.url.startsWith("/?"))){
+    res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});return fs.createReadStream(path.join(__dirname,"index.html")).pipe(res);
+  }
+  res.writeHead(404);res.end();
+});
+// Важно: с Upstash сервер начинает работать только после успешной загрузки данных. Иначе пустая база могла бы затереть сохранённую.
+(async()=>{
+  if(REMOTE){
+    for(let i=1;;i++){
+      try{await loadRemote();break}
+      catch(e){
+        console.error("Upstash: не удалось загрузить данные ("+i+"/5):",e.message);
+        if(i>=5){console.error("Останавливаюсь, чтобы не затереть данные пустой базой. Проверьте UPSTASH_REDIS_REST_URL и UPSTASH_REDIS_REST_TOKEN.");process.exit(1)}
+        await new Promise(r=>setTimeout(r,2000*i));
+      }
+    }
+    ready=true;
+  }
+  server.listen(PORT,()=>console.log("http://localhost:"+PORT+(REMOTE?"  (хранилище: Upstash)":"  (хранилище: файлы)")));
+})();
