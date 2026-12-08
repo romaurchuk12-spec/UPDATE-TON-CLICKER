@@ -112,7 +112,7 @@ function boxPush(id,e){(M.inbox[id]||(M.inbox[id]=[])).push(e);mdirty=true}
 function ackBox(id,me,ack){
   const box=M.inbox[id];if(!box||!Array.isArray(ack)||!ack.length)return;
   const set=new Set(ack.slice(0,200).map(String));
-  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin")me.bal+=e.amt;return false});
+  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin"||e.t==="cbr")me.bal+=e.amt;return false});
   if(left.length)M.inbox[id]=left;else delete M.inbox[id];
   mdirty=dirty=true;
 }
@@ -248,7 +248,72 @@ function wBet(b){
   mdirty=dirty=true;
   return{ok:1,inbox:boxOf(id),w:wView(id,now)};
 }
-const MROUTES={"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet};
+// ===== КЕЙС БАТЛ =====
+// Создатель платит за N прокруток выбранного кейса, у соперников есть CB_OPEN мс, чтобы присоединиться (платят столько же).
+// Если никто не пришёл, батл отменяется и деньги возвращаются. Подарки выбирает сервер; побеждает тот, у кого выше сумма цен выпавших подарков,
+// и забирает ВСЕ подарки батла. Состояние хранится в M.cb (сохраняется в Upstash вместе с маркетом); деньги и подарки приходят через inbox.
+const CB_DATA={"gifts":{"honey":[3,50000],"bells":[5,30000],"cake":[6,25000],"box":[8,20000],"wand":[10,12000],"teal":[12,15000],"hat":[14,10000],"pet":[20,7000],"potion":[26,4500],"float":[28,5000],"genie":[30,3000],"shroom":[33,3500],"snake":[36,2500],"tbear":[38,4000],"cookie":[42,3200],"ramen":[45,777],"skull":[52,1800],"starpotion":[58,1800],"jar":[62,1500],"pcandle":[68,1300],"jester":[70,1200],"ring2":[75,600],"nekoh":[80,900],"wetsock":[85,1200],"ring":[90,444],"lush":[90,80000],"surfshark":[95,420],"chick":[100,40000],"yoyo":[110,500],"ring3":[120,333],"pbell":[135,350],"lamp":[150,250],"frog":[150,30000],"ybag":[150,25000],"sharkcone":[175,220],"candle":[180,200],"piratesock":[210,300],"blobfish":[220,280],"glamskull":[240,240],"jellypirate":[260,180],"hcook":[280,120],"gem":[280,12000],"bcap":[300,12000],"pinkskull":[340,150],"bsakura":[380,130],"scandle":[420,110],"cap":[450,10000],"bag":[500,99],"gring":[550,5000],"collar":[650,3000],"helmet":[750,50],"locket":[800,1700],"guardsman":[900,40],"pbag":[900,2500],"gwatch":[3000,300]},"cases":{"budget":{"n":"Бюджетник","p":9,"pool":[["honey",0.29504742],["bells",0.17702845],["cake",0.14752371],["box",0.11064278],["wand",0.08851423],["teal",0.07376185],["hat",0.06322445],["pet",0.04425711]]},"auto":{"n":"Автокликер","p":12,"pool":[["cake",0.22699185],["box",0.17024389],["wand",0.13619511],["teal",0.11349592],["hat",0.09728222],["pet",0.06809755],["potion",0.05238273],["float",0.04864111],["genie",0.04539837],["shroom",0.04127125]]},"ludo":{"n":"ЛудоПриключение","p":30,"pool":[["potion",0.16164555],["float",0.15009944],["genie",0.14009281],["shroom",0.1273571],["snake",0.11674401],["tbear",0.11059959],["cookie",0.10006629],["ramen",0.09339521]]},"vyr":{"n":"Выручка","p":46,"pool":[["snake",0.19051024],["tbear",0.17098426],["cookie",0.1399667],["ramen",0.12192655],["skull",0.09130964],["starpotion",0.07339514],["jar",0.0642303],["pcandle",0.0533956],["jester",0.05038801],["ring2",0.04389356]]},"zalog":{"n":"Залог","p":85,"pool":[["jar",0.15283745],["pcandle",0.12705604],["jester",0.11989942],["ring2",0.10444572],["nekoh",0.09179799],["wetsock",0.08131587],["ring",0.07253175],["surfshark",0.06509775],["yoyo",0.04855431],["ring3",0.04079911],["pbell",0.03223633],["lamp",0.02611143],["sharkcone",0.01918391],["candle",0.01813294]]},"kredit":{"n":"Кредит","p":150,"pool":[["wetsock",0.12120828],["ring",0.11447449],["surfshark",0.10844951],["yoyo",0.09366094],["ring3",0.08585587],["pbell",0.07631632],["lamp",0.06868469],["sharkcone",0.05887259],["candle",0.05723724],["piratesock",0.04906049],["blobfish",0.04683047],["glamskull",0.04292793],["jellypirate",0.03962578],["hcook",0.03679537]]},"casino":{"n":"Казино","p":250,"pool":[["lush",0.36549708],["frog",0.27777778],["gem",0.19005848],["cap",0.12426901],["collar",0.03654971],["locket",0.00584795]]},"morskoy":{"n":"Морской бой","p":140,"pool":[["surfshark",0.54],["sharkcone",0.26],["piratesock",0.11],["blobfish",0.07],["jellypirate",0.02]]}}};
+const CB_RND=1500,CB_TAIL=2000,CB_OPEN=Number(process.env.CB_OPEN_MS)||60000,CB_MAXOPEN=3;
+function cbGet(){if(!M.cb||typeof M.cb!=="object"||!Array.isArray(M.cb.list))M.cb={seq:(M.cb&&M.cb.seq)|0,list:[]};return M.cb}
+function cbRoll(c){const t=c.pool.reduce((a,x)=>a+x[1],0);let r=crypto.randomInt(0,1e9)/1e9*t;for(const x of c.pool){r-=x[1];if(r<0)return x[0]}return c.pool[c.pool.length-1][0]}
+const cbCents=g=>Math.round((CB_DATA.gifts[g]?CB_DATA.gifts[g][0]:0)*100);
+function cbStep(now){
+  const C=cbGet();let ch=false;
+  for(const b of C.list){
+    if(b.st==="open"&&now>=b.exp){boxPush(b.c.id,{k:"cr"+b.id,t:"cbr",amt:b.cost});b.st="cancel";b.del=now+8000;ch=true}
+    else if(b.st==="run"&&now>=b.re){
+      const w=b.win==="c"?b.c:b.j;
+      b.drops.c.concat(b.drops.j).forEach((g,i)=>boxPush(w.id,{k:"cg"+b.id+"_"+i,t:"cbg",g,sn:1+crypto.randomInt(0,Math.max(1,(CB_DATA.gifts[g]||[0,1000])[1]))}));
+      b.st="done";b.del=now+25000;ch=true;
+    }
+  }
+  const n=C.list.length;C.list=C.list.filter(b=>!b.del||now<b.del);
+  if(ch||C.list.length!==n){mdirty=dirty=true;persist(false)}
+}
+setInterval(()=>{if(ready)try{cbStep(Date.now())}catch(e){console.error("cb:",e.message)}},400);
+function cbView(id,now){
+  return cbGet().list.map(b=>{
+    const o={id:b.id,cid:b.cid,cn:b.cn,n:b.n,cost:b.cost,st:b.st,c:{name:b.c.name,me:b.c.id===id},j:b.j?{name:b.j.name,me:b.j.id===id}:null};
+    if(b.st==="open")o.left=Math.max(0,b.exp-now);
+    if(b.st==="run"||b.st==="done"){o.drops=b.drops;o.win=b.win;o.since=now-b.rs;o.span=b.re-b.rs}
+    return o;
+  });
+}
+function cbState(b){const id=mAuth(b);if(!id)return null;const now=Date.now();cbStep(now);return{ok:1,inbox:boxOf(id),list:cbView(id,now)}}
+function cbCreate(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id],now=Date.now();cbStep(now);const C=cbGet();
+  const R=o=>Object.assign({ok:0,inbox:boxOf(id),list:cbView(id,now)},o);
+  const cs=CB_DATA.cases[String(b.cid)],n=Math.floor(Number(b.n));
+  if(!cs||!(n>=2&&n<=5))return R({err:"bad"});
+  if(C.list.filter(x=>x.st==="open"&&x.c.id===id).length>=CB_MAXOPEN)return R({err:"limit"});
+  const cents=Math.round(cs.p*n*100);
+  clampBal(me,Number(b.bal),now);if(me.bal*100<cents-1e-6)return R({err:"bal"});
+  me.bal-=cents/100;
+  const bid="b"+(++C.seq);
+  C.list.push({id:bid,cid:String(b.cid),cn:cs.n,n,cost:cents/100,st:"open",exp:now+CB_OPEN,c:{id,name:clean(me.name)},j:null});
+  boxPush(id,{k:"cc"+bid,t:"cbc",cost:cents/100});
+  mdirty=dirty=true;persist(false);
+  return R({ok:1});
+}
+function cbJoin(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id],now=Date.now();cbStep(now);const C=cbGet();
+  const R=o=>Object.assign({ok:0,inbox:boxOf(id),list:cbView(id,now)},o);
+  const bt=C.list.find(x=>x.id===String(b.bid));
+  if(!bt||bt.st!=="open")return R({err:"gone"});
+  if(bt.c.id===id)return R({err:"own"});
+  const cents=Math.round(bt.cost*100);
+  clampBal(me,Number(b.bal),now);if(me.bal*100<cents-1e-6)return R({err:"bal"});
+  me.bal-=cents/100;
+  boxPush(id,{k:"cc"+bt.id+"j",t:"cbc",cost:bt.cost});
+  const cs=CB_DATA.cases[bt.cid],dc=[],dj=[];
+  for(let i=0;i<bt.n;i++){dc.push(cbRoll(cs));dj.push(cbRoll(cs))}
+  const sum=a=>a.reduce((x,g)=>x+cbCents(g),0),sc=sum(dc),sj=sum(dj);
+  const win=sc>sj?"c":sj>sc?"j":(crypto.randomInt(0,2)?"c":"j");
+  Object.assign(bt,{st:"run",j:{id,name:clean(me.name)},drops:{c:dc,j:dj},win,rs:now,re:now+bt.n*CB_RND+CB_TAIL});
+  mdirty=dirty=true;persist(false);
+  return R({ok:1});
+}
+const MROUTES={"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/cb/state":cbState,"/api/cb/create":cbCreate,"/api/cb/join":cbJoin};
 function verify(init){
   try{
     const p=new URLSearchParams(init),hash=p.get("hash");p.delete("hash");
