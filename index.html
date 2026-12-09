@@ -277,17 +277,18 @@ nav button{font-size:10px!important;min-width:0;padding-left:0;padding-right:0;l
 .cbs{text-align:center;font-weight:700;color:#fff;border-top:1px solid #2f3b4b;padding-top:6px;margin-top:2px;font-size:14px}
 .cbk{padding:8px 6px!important}.cbk img{width:92px;height:82px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}.cbk span{font-size:13px;margin-top:2px}.cbk.on{border-color:#0098ea!important;background:#2a3748!important}
 .cbr{display:flex;gap:12px;align-items:center;background:#1a2432;border-radius:16px;padding:10px;margin:0 0 10px;min-height:96px}.cbr.off{opacity:.6}
-.cbr .ci{position:relative;width:84px;height:84px;flex:none;border-radius:14px;background:linear-gradient(180deg,#46525f,#323e4c);display:grid;place-items:center}.cbr .ci img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}.cbr .ci em{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:1px 6px}
+.cbr .ci{transform:none;transform-style:flat;transition:none;position:relative;width:84px;height:84px;flex:none;border-radius:14px;background:linear-gradient(180deg,#46525f,#323e4c);display:grid;place-items:center}.cbr .ci img{width:86%;height:86%;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}.cbr .ci em{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:1px 6px}
 .cbr .inf{flex:1;min-width:0}.cbr .inf>b{color:#fff;font-size:16px;display:block}.cbr .ugo{margin-top:8px;padding:9px 12px;font-size:14px}.cbr .cbm{margin-top:3px}
 .cbr.emp{background:transparent;border:2px dashed #2b384a;cursor:pointer}.cbr.emp .ci{background:#1d2735;color:#4b5d75;font-size:30px;font-weight:300}.cbr.emp .inf>b{color:#8a97a8}
 #cbm{position:fixed;inset:0;z-index:25;background:rgba(6,10,16,.72);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;padding:14px}#cbm.on{opacity:1;pointer-events:auto}
-.cbmp{width:100%;max-width:440px;background:#1a2432;border-radius:22px;padding:14px;color:#f5f5f5;transform:scale(.94);transition:transform .3s cubic-bezier(.2,1.2,.4,1)}#cbm.on .cbmp{transform:none}
+.cbmp{width:100%;max-width:460px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto;background:#1a2432;border-radius:22px;padding:14px;color:#f5f5f5;transform:scale(.94);transition:transform .3s cubic-bezier(.2,1.2,.4,1)}#cbm.on .cbmp{transform:none}
 .cbmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cbmh b{font-size:17px;display:block}.cbmh small{color:#8a97a8;font-size:13px}.cbmh button{border:0;background:#232d3b;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
 .cbmg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cbmc{background:#232d3b;border-radius:16px;padding:10px 8px;border:2px solid transparent;text-align:center;min-width:0}.cbmc.w{border-color:#34c46a}
 .cbma{width:54px;height:54px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(135deg,#5fc9ff,#0072b8);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;overflow:hidden}.cbma img{width:100%;height:100%;object-fit:cover}
 .cbmn{font-size:13px;font-weight:700;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cbrl{position:relative;height:96px;overflow:hidden;border-radius:12px;background:#1a2432}.cbrl::before,.cbrl::after{content:"";position:absolute;left:0;right:0;height:18px;z-index:2;pointer-events:none}.cbrl::before{top:0;background:linear-gradient(#1a2432,transparent)}.cbrl::after{bottom:0;background:linear-gradient(transparent,#1a2432)}
-.cbrt{will-change:transform}.cbri{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cbri img{width:60px;height:60px;object-fit:contain}.cbri span{font-size:12px;font-weight:700;color:#cfd8e3}
+.cbrl{position:relative;height:336px;padding:0 12px;box-sizing:border-box;overflow:hidden;border-radius:20px;background:#1f2733}.cbrl::before,.cbrl::after{content:"";position:absolute;left:0;right:0;height:22px;z-index:2;pointer-events:none}.cbrl::before{top:0;background:linear-gradient(#1f2733,transparent)}.cbrl::after{bottom:0;background:linear-gradient(transparent,#1f2733)}
+.cbpl,.cbpr{position:absolute;top:50%;margin-top:-9px;width:0;height:0;z-index:3;border-top:9px solid transparent;border-bottom:9px solid transparent}.cbpl{left:0;border-left:10px solid #0098ea}.cbpr{right:0;border-right:10px solid #0098ea}
+.cbrt{will-change:transform}.cbri{height:112px;margin-bottom:8px;border-radius:14px;background:#3a4552;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.cbri img{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.cbri span{font-size:13px;font-weight:700;color:#fff}
 .cbwon{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:30px;margin-top:8px}.cbwon img{width:28px;height:28px;object-fit:contain}.cbsum{font-weight:800;font-size:15px;margin-top:4px}
 .cbmr{text-align:center;margin-top:12px;font-size:14px;color:#8a97a8}.cbmr.ok{color:#34c46a;font-weight:700}
 </style>
@@ -1227,7 +1228,7 @@ function cbAv(p){
  return src?`<img src="${src}" alt="">`:esc((p.name||"?").slice(0,1).toUpperCase());
 }
 function cbmSkel(b){
- return `<div class="cbmp"><div class="cbmh"><div><b>${esc(b.cn)} × ${b.n}</b><small id="cbmst"></small></div><button data-cb="mclose" aria-label="Закрыть">✕</button></div><div class="cbmg">${["c","j"].map(w=>`<div class="cbmc" id="cbm_${w}"><div class="cbma">${cbAv(b[w])}</div><div class="cbmn">${esc(b[w].name)}${b[w].me?" (вы)":""}</div><div class="cbrl"><div class="cbrt" id="cbrt_${w}"></div></div><div class="cbwon" id="cbwn_${w}"></div><div class="cbsum" id="cbsm_${w}"></div></div>`).join("")}</div><div class="cbmr" id="cbmr"></div></div>`;
+ return `<div class="cbmp"><div class="cbmh"><div><b>${esc(b.cn)} × ${b.n}</b><small id="cbmst"></small></div><button data-cb="mclose" aria-label="Закрыть">✕</button></div><div class="cbmg">${["c","j"].map(w=>`<div class="cbmc" id="cbm_${w}"><div class="cbma">${cbAv(b[w])}</div><div class="cbmn">${esc(b[w].name)}${b[w].me?" (вы)":""}</div><div class="cbrl"><i class="cbpl"></i><i class="cbpr"></i><div class="cbrt" id="cbrt_${w}"></div></div><div class="cbwon" id="cbwn_${w}"></div><div class="cbsum" id="cbsm_${w}"></div></div>`).join("")}</div><div class="cbmr" id="cbmr"></div></div>`;
 }
 function cbmOpen(id){
  const b=CB.l.find(x=>x.id===id);if(!b||!b.drops||!b.j)return;
@@ -1243,16 +1244,16 @@ function cbmPaint(){
  const cs=CASES.find(x=>x.id===b.cid)||CASES.find(x=>x.n===b.cn)||CASES[0];
  let fl=null;try{fl=cpool(cs).map(x=>x.n.id)}catch(e){}
  if(!fl||!fl.length)fl=N.filter(x=>!x.ex).map(x=>x.id);
- const IH=96,TOT=13,item=g=>{const q=get(g);return `<div class="cbri"><img src="${ugImg(g)}" alt=""><span>${q?fmt(q.p,2):""}</span></div>`};
+ const IH=120,CT=112,TOT=24,DI=TOT-1,item=g=>{const q=get(g);return `<div class="cbri"><img src="${ugImg(g)}" alt=""><span>${q?fmt(q.p,2)+" TON":""}</span></div>`};
  for(const w of ["c","j"]){
   const tr=$("#cbrt_"+w),d=b.drops[w];if(!tr)continue;
   if(CB.mr[w]!==r){
    CB.mr[w]=r;
-   let h="";for(let i=0;i<TOT;i++)h+=item(i===TOT-1?d[r]:fl[Math.floor(Math.random()*fl.length)]);
-   tr.style.transition="none";tr.innerHTML=h;tr.style.transform="translateY(0)";void tr.offsetWidth;
+   let h="";for(let i=0;i<TOT+2;i++)h+=item(i===DI?d[r]:fl[Math.floor(Math.random()*fl.length)]);
+   tr.style.transition="none";tr.innerHTML=h;tr.style.transform="translateY("+(CT-IH)+"px)";void tr.offsetWidth;
    const done=el-r*CBR,left=CBD-done;
    tr.style.transition=left>120&&!fin?"transform "+left+"ms cubic-bezier(.1,.62,.1,1)":"none";
-   tr.style.transform="translateY(-"+(IH*(TOT-1))+"px)";
+   tr.style.transform="translateY("+(CT-IH*DI)+"px)";
   }
   const won=d.slice(0,kL).map(g=>`<img src="${ugImg(g)}" alt="">`).join("");
   const wn=$("#cbwn_"+w);if(wn&&wn._h!==won){wn._h=won;wn.innerHTML=won}
