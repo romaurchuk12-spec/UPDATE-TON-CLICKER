@@ -275,6 +275,21 @@ nav button{font-size:10px!important;min-width:0;padding-left:0;padding-right:0;l
 .cbn{font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cbi{display:flex;align-items:center;gap:6px;font-size:12px;color:#dbe4ee;margin-bottom:5px;min-height:30px}.cbi img{width:30px;height:30px;object-fit:contain;flex:none}.cbi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbi b{color:#0098ea;flex:none}.cbi.q{color:#5d6b7c;justify-content:center;font-size:16px}
 .cbs{text-align:center;font-weight:700;color:#fff;border-top:1px solid #2f3b4b;padding-top:6px;margin-top:2px;font-size:14px}
+.cbk{padding:8px 6px!important}.cbk img{width:92px;height:82px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}.cbk span{font-size:13px;margin-top:2px}.cbk.on{border-color:#0098ea!important;background:#2a3748!important}
+.cbr{display:flex;gap:12px;align-items:center;background:#1a2432;border-radius:16px;padding:10px;margin:0 0 10px;min-height:96px}.cbr.off{opacity:.6}
+.cbr .ci{position:relative;width:84px;height:84px;flex:none;border-radius:14px;background:linear-gradient(180deg,#46525f,#323e4c);display:grid;place-items:center}.cbr .ci img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}.cbr .ci em{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);border-radius:8px;padding:1px 6px}
+.cbr .inf{flex:1;min-width:0}.cbr .inf>b{color:#fff;font-size:16px;display:block}.cbr .ugo{margin-top:8px;padding:9px 12px;font-size:14px}.cbr .cbm{margin-top:3px}
+.cbr.emp{background:transparent;border:2px dashed #2b384a;cursor:pointer}.cbr.emp .ci{background:#1d2735;color:#4b5d75;font-size:30px;font-weight:300}.cbr.emp .inf>b{color:#8a97a8}
+#cbm{position:fixed;inset:0;z-index:25;background:rgba(6,10,16,.72);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;padding:14px}#cbm.on{opacity:1;pointer-events:auto}
+.cbmp{width:100%;max-width:440px;background:#1a2432;border-radius:22px;padding:14px;color:#f5f5f5;transform:scale(.94);transition:transform .3s cubic-bezier(.2,1.2,.4,1)}#cbm.on .cbmp{transform:none}
+.cbmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cbmh b{font-size:17px;display:block}.cbmh small{color:#8a97a8;font-size:13px}.cbmh button{border:0;background:#232d3b;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.cbmg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cbmc{background:#232d3b;border-radius:16px;padding:10px 8px;border:2px solid transparent;text-align:center;min-width:0}.cbmc.w{border-color:#34c46a}
+.cbma{width:54px;height:54px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(135deg,#5fc9ff,#0072b8);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;overflow:hidden}.cbma img{width:100%;height:100%;object-fit:cover}
+.cbmn{font-size:13px;font-weight:700;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbrl{position:relative;height:96px;overflow:hidden;border-radius:12px;background:#1a2432}.cbrl::before,.cbrl::after{content:"";position:absolute;left:0;right:0;height:18px;z-index:2;pointer-events:none}.cbrl::before{top:0;background:linear-gradient(#1a2432,transparent)}.cbrl::after{bottom:0;background:linear-gradient(transparent,#1a2432)}
+.cbrt{will-change:transform}.cbri{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.cbri img{width:60px;height:60px;object-fit:contain}.cbri span{font-size:12px;font-weight:700;color:#cfd8e3}
+.cbwon{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:30px;margin-top:8px}.cbwon img{width:28px;height:28px;object-fit:contain}.cbsum{font-weight:800;font-size:15px;margin-top:4px}
+.cbmr{text-align:center;margin-top:12px;font-size:14px;color:#8a97a8}.cbmr.ok{color:#34c46a;font-weight:700}
 </style>
 </head>
 <body>
@@ -1182,25 +1197,78 @@ const CBR=1500;
 function cbSum(a,k){let s=0;for(let i=0;i<k;i++){const n=get(a[i]);if(n)s+=n.p}return s}
 function cbGift(g){const n=get(g);return n?`<div class="cbi"><img src="${ugImg(g)}" alt=""><span>${n.n}</span><b>${fmt(n.p,2)}</b></div>`:""}
 function cbCol(b,w,k,fin){const p=b[w],d=b.drops[w],win=fin&&b.win===w;let h=`<div class="cbl${win?" w":""}"><div class="cbn">${p.name}${p.me?" (вы)":""}${win?" 🏆":""}</div>`;for(let i=0;i<b.n;i++)h+=i<k?cbGift(d[i]):`<div class="cbi q"><span>?</span></div>`;return h+`<div class="cbs">${fmt(cbSum(d,k),2)} TON</div></div>`}
+function cbCImg(b){const c=CASES.find(x=>x.id===b.cid)||CASES.find(x=>x.n===b.cn)||CASES[0];return c.img||CASEIMG}
 function cbCard(b,now){
- const head=`<div class="cbh"><b>${b.cn} × ${b.n}</b><span>${fmt(b.cost,2)} TON</span></div>`;
- if(b.st==="open")return `<div class="cbc">${head}<div class="cbm">Создал: ${b.c.name}${b.c.me?" (вы)":""} · до отмены <span class="cbt" data-e="${CB.E[b.id]||0}"></span></div>${b.c.me?'<div class="cbm">Ждём соперника…</div>':`<button class="ugo" data-cb="join" data-k="${b.id}">Присоединиться · ${fmt(b.cost,2)} TON</button>`}</div>`;
- if(b.st==="cancel")return `<div class="cbc off">${head}<div class="cbm">Батл отменён: никто не присоединился${b.c.me?". Ставка возвращена":""}</div></div>`;
- const t0=CB.T[b.id]==null?now:CB.T[b.id],k=now<t0?0:Math.min(b.n,Math.floor((now-t0)/CBR)+1),fin=now>=t0+b.span,wp=b[b.win];
- return `<div class="cbc">${head}<div class="cbv">${cbCol(b,"c",k,fin)}${cbCol(b,"j",k,fin)}</div><div class="cbm${fin?" ok":""}">${fin?"Победил "+wp.name+(wp.me?" (вы)":"")+": забирает "+(b.n*2)+(b.n*2===4?" подарка":" подарков"):"Идёт открытие кейсов…"}</div></div>`;
+ const ci=`<div class="ci"><img src="${cbCImg(b)}" alt=""><em>×${b.n}</em></div>`,nm=p=>esc(p.name)+(p.me?" (вы)":"");
+ if(b.st==="open")return `<div class="cbr">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">${b.n} прокр. · ${fmt(b.cost,2)} TON</div><div class="cbm">Создал: ${nm(b.c)} · отмена через <span class="cbt" data-e="${CB.E[b.id]||0}"></span></div>${b.c.me?'<div class="cbm">Ждём соперника…</div>':`<button class="ugo" data-cb="join" data-k="${b.id}">Присоединиться · ${fmt(b.cost,2)} TON</button>`}</div></div>`;
+ if(b.st==="cancel")return `<div class="cbr off">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">Батл отменён: никто не присоединился${b.c.me?". Ставка возвращена":""}</div></div></div>`;
+ const t0=CB.T[b.id]==null?now:CB.T[b.id],fin=now>=t0+b.span,wp=b[b.win];
+ return `<div class="cbr">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">${nm(b.c)} vs ${nm(b.j)} · ${fmt(b.cost,2)} TON</div><div class="cbm${fin?" ok":""}">${fin?"Победил "+nm(wp)+": забирает "+(b.n*2)+(b.n*2===4?" подарка":" подарков"):"Идёт открытие кейсов…"}</div><button class="ugo cbw" data-cb="watch" data-k="${b.id}">${fin?"Посмотреть":"Смотреть"}</button></div></div>`;
 }
 function cbPaint(){
  const el=$("#cbw");if(!el||CB.sub!=="battle")return;
  const now=Date.now(),cs=CASES.find(c=>c.id===CB.cid)||CASES[0];
  const open=CB.l.filter(b=>b.st==="open").sort((a,b)=>(CB.E[a.id]||0)-(CB.E[b.id]||0)),rest=CB.l.filter(b=>b.st!=="open").sort((a,b)=>+b.id.slice(1)-+a.id.slice(1));
- const form=`<div class="cbsec">Создать батл</div><div class="cbp0"><div class="cbg">${CASES.map(c=>`<button class="${c.id===CB.cid?"on":""}" data-cb="case" data-k="${c.id}">${c.n}<small>${fmt(c.p,2)} TON</small></button>`).join("")}</div><div class="cbq">Прокруток:${[2,3,4,5].map(n=>`<button class="${CB.n===n?"on":""}" data-cb="n" data-k="${n}">${n}</button>`).join("")}</div><button class="ugo" data-cb="create">Создать батл · ${fmt(cs.p*CB.n,2)} TON</button><div class="cbm">Соперник платит столько же. Побеждает тот, у кого выше сумма цен выпавших подарков, и забирает все подарки батла. Если за 1 минуту никто не присоединится, батл отменится, а деньги вернутся.</div></div>`;
- const html=`<div class="cbsec" style="margin-top:4px">Открытые батлы</div>`+(open.length?open.map(b=>cbCard(b,now)).join(""):`<div class="cbm" style="margin:0 2px 10px">Пока нет открытых батлов. Создайте свой!</div>`)
- +(rest.length?`<div class="cbsec">Идут и недавно завершены</div>`+rest.map(b=>cbCard(b,now)).join(""):"")+form;
+ const rows=open.concat(rest),emp=Math.max(0,3-rows.length);
+ const form=`<div class="cbsec" id="cbform">Создать батл</div><div class="cbp0"><div class="cbg">${CASES.map(c=>`<button class="cbk${c.id===CB.cid?" on":""}" data-cb="case" data-k="${c.id}"><img src="${c.img||CASEIMG}" alt=""><span>${c.n}</span><small>${fmt(c.p,2)} TON</small></button>`).join("")}</div><div class="cbq">Прокруток:${[2,3,4,5].map(n=>`<button class="${CB.n===n?"on":""}" data-cb="n" data-k="${n}">${n}</button>`).join("")}</div><button class="ugo" data-cb="create">Создать батл · ${fmt(cs.p*CB.n,2)} TON</button><div class="cbm">Соперник платит столько же. Побеждает тот, у кого выше сумма цен выпавших подарков, и забирает все подарки батла. Если за 1 минуту никто не присоединится, батл отменится, а деньги вернутся.</div></div>`;
+ const html=`<div class="cbsec" style="margin-top:4px">Батлы</div>`+rows.map(b=>cbCard(b,now)).join("")+Array.from({length:emp},()=>`<div class="cbr emp" data-cb="slot"><div class="ci">＋</div><div class="inf"><b>Свободная линия</b><div class="cbm">Создайте батл ниже, и он появится здесь</div></div></div>`).join("")+form;
  if(el._h!==html){el._h=html;el.innerHTML=html}
  el.querySelectorAll(".cbt").forEach(x=>{x.textContent=Math.max(0,Math.ceil((+x.dataset.e-now)/1000))+" с"});
  for(const b of CB.l)if((b.st==="run"||b.st==="done")&&b.win&&!CB.fx[b.id]&&CB.T[b.id]!=null&&now>=CB.T[b.id]+b.span){CB.fx[b.id]=1;if(b[b.win].me){try{stars()}catch(e){}}}
 }
-function cbApply(l){if(!Array.isArray(l))return;const now=Date.now();for(const b of l){if(b.st==="open"&&b.left!=null)CB.E[b.id]=now+b.left;if(b.since!=null&&CB.T[b.id]==null)CB.T[b.id]=now-b.since}CB.l=l}
+
+/* ===== КЕЙС БАТЛ: мини-окно, у каждого игрока свой вертикальный кейс ===== */
+const CBD=Math.round(CBR*0.9);CB.shown={};CB.mw=null;CB.mr={};
+function cbAv(p){
+ let src="";
+ if(p.me){src=(S.prof&&S.prof.ph)||(S.prof&&S.prof.av&&get(S.prof.av)?IMG[get(S.prof.av).im]:"")}
+ else if(p.pu)src=API+"/api/photo/"+encodeURIComponent(p.pu)+".jpg?v="+encodeURIComponent(p.pv||"");
+ else if(p.av&&get(p.av))src=IMG[get(p.av).im];
+ return src?`<img src="${src}" alt="">`:esc((p.name||"?").slice(0,1).toUpperCase());
+}
+function cbmSkel(b){
+ return `<div class="cbmp"><div class="cbmh"><div><b>${esc(b.cn)} × ${b.n}</b><small id="cbmst"></small></div><button data-cb="mclose" aria-label="Закрыть">✕</button></div><div class="cbmg">${["c","j"].map(w=>`<div class="cbmc" id="cbm_${w}"><div class="cbma">${cbAv(b[w])}</div><div class="cbmn">${esc(b[w].name)}${b[w].me?" (вы)":""}</div><div class="cbrl"><div class="cbrt" id="cbrt_${w}"></div></div><div class="cbwon" id="cbwn_${w}"></div><div class="cbsum" id="cbsm_${w}"></div></div>`).join("")}</div><div class="cbmr" id="cbmr"></div></div>`;
+}
+function cbmOpen(id){
+ const b=CB.l.find(x=>x.id===id);if(!b||!b.drops||!b.j)return;
+ CB.mw=id;CB.mr={};let m=$("#cbm");
+ if(!m){m=document.createElement("div");m.id="cbm";document.body.appendChild(m)}
+ m.innerHTML=cbmSkel(b);void m.offsetWidth;m.classList.add("on");cbmPaint();
+}
+function cbmClose(){CB.mw=null;const m=$("#cbm");if(m)m.classList.remove("on")}
+function cbmPaint(){
+ const id=CB.mw;if(!id)return;const b=CB.l.find(x=>x.id===id);if(!b||!b.drops||!$("#cbrt_c"))return;
+ const now=Date.now(),t0=CB.T[id]==null?now:CB.T[id],el=now-t0,n=b.n,fin=el>=b.span;
+ const r=Math.min(n-1,Math.max(0,Math.floor(el/CBR))),kL=fin?n:(el<CBD?0:Math.min(n,Math.floor((el-CBD)/CBR)+1));
+ const cs=CASES.find(x=>x.id===b.cid)||CASES.find(x=>x.n===b.cn)||CASES[0];
+ let fl=null;try{fl=cpool(cs).map(x=>x.n.id)}catch(e){}
+ if(!fl||!fl.length)fl=N.filter(x=>!x.ex).map(x=>x.id);
+ const IH=96,TOT=13,item=g=>{const q=get(g);return `<div class="cbri"><img src="${ugImg(g)}" alt=""><span>${q?fmt(q.p,2):""}</span></div>`};
+ for(const w of ["c","j"]){
+  const tr=$("#cbrt_"+w),d=b.drops[w];if(!tr)continue;
+  if(CB.mr[w]!==r){
+   CB.mr[w]=r;
+   let h="";for(let i=0;i<TOT;i++)h+=item(i===TOT-1?d[r]:fl[Math.floor(Math.random()*fl.length)]);
+   tr.style.transition="none";tr.innerHTML=h;tr.style.transform="translateY(0)";void tr.offsetWidth;
+   const done=el-r*CBR,left=CBD-done;
+   tr.style.transition=left>120&&!fin?"transform "+left+"ms cubic-bezier(.1,.62,.1,1)":"none";
+   tr.style.transform="translateY(-"+(IH*(TOT-1))+"px)";
+  }
+  const won=d.slice(0,kL).map(g=>`<img src="${ugImg(g)}" alt="">`).join("");
+  const wn=$("#cbwn_"+w);if(wn&&wn._h!==won){wn._h=won;wn.innerHTML=won}
+  $("#cbsm_"+w).textContent=fmt(cbSum(d,kL),2)+" TON";
+  $("#cbm_"+w).classList.toggle("w",fin&&b.win===w);
+ }
+ $("#cbmst").textContent=fin?"Батл завершён":"Раунд "+(r+1)+" из "+n;
+ const wp=b[b.win],rs=$("#cbmr");
+ rs.className="cbmr"+(fin?" ok":"");rs.textContent=fin?"🏆 Победил "+wp.name+(wp.me?" (вы)":"")+": забирает "+(n*2)+(n*2===4?" подарка":" подарков"):"Открываем кейсы…";
+}
+setInterval(cbmPaint,200);
+document.addEventListener("click",e=>{
+ const b=e.target.closest('[data-cb="mclose"]');if(b){cbmClose();return}
+ if(e.target.id==="cbm")cbmClose();
+});
+function cbApply(l){if(!Array.isArray(l))return;const now=Date.now();for(const b of l){if(b.st==="open"&&b.left!=null)CB.E[b.id]=now+b.left;if(b.since!=null&&CB.T[b.id]==null)CB.T[b.id]=now-b.since}CB.l=l;for(const b of l){if(b.st==="run"&&b.drops&&b.j&&(b.c.me||b.j.me)&&!CB.shown[b.id]&&CB.T[b.id]!=null&&now-CB.T[b.id]<b.span){CB.shown[b.id]=1;if(!CB.mw)setTimeout(()=>cbmOpen(b.id),60)}}}
 async function cbPoll(){
  if(CB.pend||CB.busy||tab!==6||UG.tab!=="bet"||CB.sub!=="battle"||document.hidden||!$("#cbw"))return;
  CB.pend=1;try{const j=await mkApi("",{},"/api/cb/state");if(!j.ok)throw 0;cbApply(j.list)}catch(e){}
@@ -1218,7 +1286,9 @@ $("#up").addEventListener("click",e=>{
  const s=e.target.closest('[data-bt="sub"]');
  if(s){CB.sub=s.dataset.k;document.querySelectorAll('#up [data-bt="sub"]').forEach(x=>x.classList.toggle("on",x.dataset.k===CB.sub));const w=$("#btw"),q=$("#cbw");if(w)w.style.display=CB.sub==="battle"?"none":"";if(q)q.style.display=CB.sub==="battle"?"":"none";if(CB.sub==="battle"){cbPoll();cbPaint()}return}
  const b=e.target.closest("[data-cb]");if(!b)return;const a=b.dataset.cb,k=b.dataset.k;
- if(a==="case"){CB.cid=k;cbPaint()}else if(a==="n"){CB.n=+k;cbPaint()}
+ if(a==="watch"){cbmOpen(k);return}
+ else if(a==="slot"){const f=$("#cbform");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});return}
+ else if(a==="case"){CB.cid=k;cbPaint()}else if(a==="n"){CB.n=+k;cbPaint()}
  else if(a==="create")cbAct("/api/cb/create",{cid:CB.cid,n:CB.n},"Батл создан: ждём соперника");
  else if(a==="join")cbAct("/api/cb/join",{bid:k},"Вы в батле!");
 });
