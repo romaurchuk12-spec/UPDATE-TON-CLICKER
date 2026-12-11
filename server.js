@@ -183,6 +183,10 @@ function mCancel(b){
 // код (в нижнем регистре) -> сколько TON даёт. Каждый код одноразовый для каждого игрока. Чтобы добавить новый, допишите строку.
 const PROMOS={
   click:50,
+  newyear:127,
+  winter:60,
+  lucifer:500,
+  dodo:111,
 };
 function mPromo(b){
   const id=mAuth(b);if(!id)return null;const me=P[id];
