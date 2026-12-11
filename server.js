@@ -196,29 +196,31 @@ function mPromo(b){
   return{ok:1,amt:PROMOS[c],inbox:boxOf(id)};
 }
 // ===== АДВЕНТ-КАЛЕНДАРЬ =====
-// Окошко №1 открывается в день ADV_START_DAY (по умолчанию 12 декабря 2026), каждое следующее - на следующий день, последнее (20) - 31 декабря.
+// Окошко №1 открывается в день ADV_START_DAY (по умолчанию 11 декабря 2026), каждое следующее - на следующий день, последнее (21) - 31 декабря.
 // Время считает сервер (часовой пояс ADV_TZ, по умолчанию Europe/Kiev), поэтому переводом часов на телефоне ничего не открыть.
 // Можно задать через переменные окружения: ADV_START_DAY, ADV_MONTH, ADV_YEAR, ADV_TZ.
 const ADV_TZ=process.env.ADV_TZ||"Europe/Kiev";
-const ADV_Y=Number(process.env.ADV_YEAR)||2026,ADV_M=Number(process.env.ADV_MONTH)||12,ADV_D0=Number(process.env.ADV_START_DAY)||12;
+const ADV_Y=Number(process.env.ADV_YEAR)||2026,ADV_M=Number(process.env.ADV_MONTH)||12,ADV_D0=Number(process.env.ADV_START_DAY)||11;
 // [сумма TON] или [id подарка, тираж]
-const ADV_R=[[50],[61],["xcake",1300],["cocoa",500],[150],[200],[250],["pinkskull",150],[1],[111],[1000],["glamskull",240],[133],[66],[77],[500],[170],[280],[900],[2027]];
+const ADV_R=[[50],[61],["xcake",1300],["cocoa",500],[150],[200],[250],["pinkskull",150],[1],[111],[1000],["glamskull",240],[133],[66],[77],[500],[170],[280],[900],["scone",2200],[2027]];
 function advNow(now){
   const p=new Intl.DateTimeFormat("en-GB",{timeZone:ADV_TZ,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date(now)),g={};
   p.forEach(x=>{g[x.type]=Number(x.value)});
   const idx=Math.round((Date.UTC(g.year,g.month-1,g.day)-Date.UTC(ADV_Y,ADV_M-1,ADV_D0))/864e5);
   return{avail:Math.max(0,Math.min(ADV_R.length,idx+1)),nl:(86400-(g.hour*3600+g.minute*60+g.second))*1000};
 }
-function advView(me,now){const a=advNow(now);return{n:ADV_R.length,avail:a.avail,nl:a.nl,y:ADV_Y,m:ADV_M,d0:ADV_D0,opened:(Array.isArray(me.adv)?me.adv:[]).slice()}}
-function advState(b){const id=mAuth(b);if(!id)return null;return{ok:1,inbox:boxOf(id),adv:advView(P[id],Date.now())}}
+// какие окошки уже открыты: объединяем запись игрока, отдельный журнал в M (сохраняется атомарно с почтой) и ещё не забранные награды в почте
+function advSet(id,me){const s=new Set((Array.isArray(me.adv)?me.adv:[]).map(Number));const d=M.advd&&M.advd[id];if(Array.isArray(d))d.forEach(x=>s.add(Number(x)));(M.inbox[id]||[]).forEach(e=>{if(e&&typeof e.k==="string"&&/^adv\d+$/.test(e.k))s.add(Number(e.k.slice(3)))});return s}
+function advView(me,now,id){const a=advNow(now);return{n:ADV_R.length,avail:a.avail,nl:a.nl,y:ADV_Y,m:ADV_M,d0:ADV_D0,opened:[...advSet(id,me)].sort((x,y)=>x-y)}}
+function advState(b){const id=mAuth(b);if(!id)return null;return{ok:1,inbox:boxOf(id),adv:advView(P[id],Date.now(),id)}}
 function advOpen(b){
   const id=mAuth(b);if(!id)return null;const me=P[id],now=Date.now(),w=Math.floor(Number(b.w));
-  const R=o=>Object.assign({ok:0,inbox:boxOf(id),adv:advView(me,now)},o);
+  const R=o=>Object.assign({ok:0,inbox:boxOf(id),adv:advView(me,now,id)},o);
   if(!(w>=1&&w<=ADV_R.length))return R({err:"bad"});
   if(!Array.isArray(me.adv))me.adv=[];
-  if(me.adv.includes(w))return R({err:"opened"});
+  if(advSet(id,me).has(w))return R({err:"opened"});
   if(w>advNow(now).avail)return R({err:"wait"});
-  me.adv.push(w);const r=ADV_R[w-1];
+  me.adv.push(w);(M.advd||(M.advd={}));M.advd[id]=[...advSet(id,me)];const r=ADV_R[w-1];
   if(typeof r[0]==="number")boxPush(id,{k:"adv"+w,t:"adv",amt:r[0]});
   else boxPush(id,{k:"adv"+w,t:"advg",g:r[0],sn:1+crypto.randomInt(0,r[1])});
   mdirty=dirty=true;persist(false);
