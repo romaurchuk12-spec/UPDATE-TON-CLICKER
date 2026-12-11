@@ -112,7 +112,7 @@ function boxPush(id,e){(M.inbox[id]||(M.inbox[id]=[])).push(e);mdirty=true}
 function ackBox(id,me,ack){
   const box=M.inbox[id];if(!box||!Array.isArray(ack)||!ack.length)return;
   const set=new Set(ack.slice(0,200).map(String));
-  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin"||e.t==="cbr")me.bal+=e.amt;return false});
+  const left=box.filter(e=>{if(!set.has(e.k))return true;if(e.t==="sold"||e.t==="promo"||e.t==="wwin"||e.t==="cbr"||e.t==="adv")me.bal+=e.amt;return false});
   if(left.length)M.inbox[id]=left;else delete M.inbox[id];
   mdirty=dirty=true;
 }
@@ -194,6 +194,35 @@ function mPromo(b){
   boxPush(id,{k:"p_"+c,t:"promo",amt:PROMOS[c]});
   mdirty=dirty=true;
   return{ok:1,amt:PROMOS[c],inbox:boxOf(id)};
+}
+// ===== АДВЕНТ-КАЛЕНДАРЬ =====
+// Окошко №1 открывается в день ADV_START_DAY (по умолчанию 12 декабря 2026), каждое следующее - на следующий день, последнее (20) - 31 декабря.
+// Время считает сервер (часовой пояс ADV_TZ, по умолчанию Europe/Kiev), поэтому переводом часов на телефоне ничего не открыть.
+// Можно задать через переменные окружения: ADV_START_DAY, ADV_MONTH, ADV_YEAR, ADV_TZ.
+const ADV_TZ=process.env.ADV_TZ||"Europe/Kiev";
+const ADV_Y=Number(process.env.ADV_YEAR)||2026,ADV_M=Number(process.env.ADV_MONTH)||12,ADV_D0=Number(process.env.ADV_START_DAY)||12;
+// [сумма TON] или [id подарка, тираж]
+const ADV_R=[[50],[61],["xcake",1300],["cocoa",500],[150],[200],[250],["pinkskull",150],[1],[111],[1000],["glamskull",240],[133],[66],[77],[500],[170],[280],[900],[2027]];
+function advNow(now){
+  const p=new Intl.DateTimeFormat("en-GB",{timeZone:ADV_TZ,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date(now)),g={};
+  p.forEach(x=>{g[x.type]=Number(x.value)});
+  const idx=Math.round((Date.UTC(g.year,g.month-1,g.day)-Date.UTC(ADV_Y,ADV_M-1,ADV_D0))/864e5);
+  return{avail:Math.max(0,Math.min(ADV_R.length,idx+1)),nl:(86400-(g.hour*3600+g.minute*60+g.second))*1000};
+}
+function advView(me,now){const a=advNow(now);return{n:ADV_R.length,avail:a.avail,nl:a.nl,y:ADV_Y,m:ADV_M,d0:ADV_D0,opened:(Array.isArray(me.adv)?me.adv:[]).slice()}}
+function advState(b){const id=mAuth(b);if(!id)return null;return{ok:1,inbox:boxOf(id),adv:advView(P[id],Date.now())}}
+function advOpen(b){
+  const id=mAuth(b);if(!id)return null;const me=P[id],now=Date.now(),w=Math.floor(Number(b.w));
+  const R=o=>Object.assign({ok:0,inbox:boxOf(id),adv:advView(me,now)},o);
+  if(!(w>=1&&w<=ADV_R.length))return R({err:"bad"});
+  if(!Array.isArray(me.adv))me.adv=[];
+  if(me.adv.includes(w))return R({err:"opened"});
+  if(w>advNow(now).avail)return R({err:"wait"});
+  me.adv.push(w);const r=ADV_R[w-1];
+  if(typeof r[0]==="number")boxPush(id,{k:"adv"+w,t:"adv",amt:r[0]});
+  else boxPush(id,{k:"adv"+w,t:"advg",g:r[0],sn:1+crypto.randomInt(0,r[1])});
+  mdirty=dirty=true;persist(false);
+  return R({ok:1,w});
 }
 // ===== ОНЛАЙН КОЛЕСО =====
 // Одна общая комната. Первая ставка запускает таймер WAIT мс, потом колесо крутится SPIN мс. Победитель случайный (шанс пропорционален ставке) и забирает весь банк.
@@ -313,7 +342,7 @@ function cbJoin(b){
   mdirty=dirty=true;persist(false);
   return R({ok:1});
 }
-const MROUTES={"/api/promo":mPromo,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/cb/state":cbState,"/api/cb/create":cbCreate,"/api/cb/join":cbJoin};
+const MROUTES={"/api/promo":mPromo,"/api/adv/state":advState,"/api/adv/open":advOpen,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/cb/state":cbState,"/api/cb/create":cbCreate,"/api/cb/join":cbJoin};
 function verify(init){
   try{
     const p=new URLSearchParams(init),hash=p.get("hash");p.delete("hash");
