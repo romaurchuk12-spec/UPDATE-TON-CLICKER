@@ -380,7 +380,13 @@ function sync(b){
     // сохраняем полный прогресс игрока, чтобы вернуть его, если у клиента пропал localStorage
     if(b.st&&typeof b.st==="object"&&!Array.isArray(b.st))me.st=Object.assign({},b.st,{bal:me.bal});
   }
-  const all=Object.entries(P).sort((a,b)=>b[1].bal-a[1].bal);
+  // Очистка топа: в рейтинге, счётчике и месте показываются игроки, которые заходили после момента очистки.
+  // Остальные игроки и их балансы не удаляются: как только человек заходит в игру, он снова появляется в топе.
+  // Момент очистки запоминается один раз (в данных маркета) и дальше не меняется. Чтобы очистить топ ещё раз,
+  // задайте переменную окружения TOP_SINCE (время в миллисекундах, например Date.now()).
+  if(!M.topSince){M.topSince=now;mdirty=true}
+  const since=Math.max(M.topSince||0,Number(process.env.TOP_SINCE)||0);
+  const all=Object.entries(P).filter(x=>x[1].seen>=since).sort((a,b)=>b[1].bal-a[1].bal);
   const rank=all.findIndex(x=>x[0]===id)+1;
   return{
     inbox:boxOf(id),
