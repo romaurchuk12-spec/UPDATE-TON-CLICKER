@@ -103,16 +103,6 @@ async function remotePhoto(pubId){
     return buf;
   }catch(e){return null}
 }
-// Очистка топа: при первом запуске с этим значением все ТЕКУЩИЕ игроки скрываются из топа (v.hid).
-// Данные и балансы не меняются; новые игроки, которые зайдут после, отображаются как обычно.
-// Чтобы очистить топ ещё раз, поменяйте значение (например "2") или задайте RESET_TOP.
-const TOP_RESET=process.env.RESET_TOP||"1";
-function resetTop(){
-  if(M.topReset===TOP_RESET)return;
-  for(const v of Object.values(P))v.hid=1;
-  M.topReset=TOP_RESET;mdirty=dirty=true;
-  console.log("Топ очищен: скрыто игроков "+Object.keys(P).length);
-}
 const MAX_LOTS=20,MAX_PRICE=1e7;
 const gidOk=x=>/^[a-z0-9]{1,16}$/.test(String(x||""));
 const r2=v=>Math.round(v*100)/100;
@@ -397,7 +387,7 @@ function sync(b){
     st:b.restore?(me.st||null):undefined,
     ph:b.restore&&me.pv?readPhoto(id):undefined,
     online:all.filter(x=>now-x[1].seen<ONLINE_MS).length,total:all.length,me:rank,
-    top:all.filter(x=>!x[1].hid).slice(0,50).map(([k,v])=>({name:v.name||"Игрок",bal:v.bal,av:v.av,u:pub(k),pu:v.pv?pub(k):undefined,pv:v.pv,on:now-v.seen<ONLINE_MS,me:k===id}))
+    top:all.slice(0,50).map(([k,v])=>({name:v.name||"Игрок",bal:v.bal,av:v.av,u:pub(k),pu:v.pv?pub(k):undefined,pv:v.pv,on:now-v.seen<ONLINE_MS,me:k===id}))
   };
 }
 // публичный профиль игрока: только безопасные поля, всё из клиентского снимка проверяется и ограничивается
@@ -501,6 +491,5 @@ const server=http.createServer((req,res)=>{
     }
     ready=true;
   }
-  resetTop();
   server.listen(PORT,()=>console.log("http://localhost:"+PORT+(REMOTE?"  (хранилище: Upstash)":"  (хранилище: файлы)")));
 })();
