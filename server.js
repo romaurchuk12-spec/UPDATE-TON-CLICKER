@@ -348,7 +348,27 @@ function cbJoin(b){
   mdirty=dirty=true;persist(false);
   return R({ok:1});
 }
-const MROUTES={"/api/promo":mPromo,"/api/adv/state":advState,"/api/adv/open":advOpen,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/cb/state":cbState,"/api/cb/create":cbCreate,"/api/cb/join":cbJoin};
+// ===== LIVE-ЛЕНТА: кто что выбил (отдельно для кейсов, апгрейдов и крафтов) =====
+// Клиент после выигрыша шлёт /api/live/push, остальные игроки забирают ленту через GET /api/live/feed?m=case|up|craft.
+// Хранится только в памяти (это просто «живая» витрина), в Upstash не пишется.
+const LIVE={case:[],up:[],craft:[]},LIVE_LAST={};
+function livePush(b){
+  const id=who(b);if(!id||!P[id])return null;
+  const m=String(b.m||"");if(!LIVE[m])return{ok:0,err:"mode"};
+  const g=String(b.g||"");if(!gidOk(g))return{ok:0,err:"g"};
+  const k=String(b.k||"").replace(/[^a-z0-9_]/gi,"").slice(0,40);if(!k)return{ok:0,err:"k"};
+  const v=Math.max(0,Math.min(1e7,Math.round((Number(b.v)||0)*100)/100));
+  const now=Date.now();
+  if(now-(LIVE_LAST[id]||0)<600)return{ok:1,skip:1}; // защита от спама
+  LIVE_LAST[id]=now;
+  const L=LIVE[m];if(L.some(e=>e.k===k))return{ok:1,dup:1};
+  const me=P[id];
+  L.unshift({k,g,v,t:now,name:clean(me.name),av:String(me.av||"").slice(0,16),u:pub(id),pu:me.pv?pub(id):undefined,pv:me.pv});
+  while(L.length>30)L.pop();
+  return{ok:1};
+}
+function liveFeed(m){const L=LIVE[m];if(!L)return null;const cut=Date.now()-6*3600*1000;return{ok:1,now:Date.now(),list:L.filter(e=>e.t>cut).slice(0,20)}}
+const MROUTES={"/api/promo":mPromo,"/api/live/push":livePush,"/api/adv/state":advState,"/api/adv/open":advOpen,"/api/market/lots":mLots,"/api/market/list":mList,"/api/market/buy":mBuy,"/api/market/cancel":mCancel,"/api/wheel/state":wState,"/api/wheel/bet":wBet,"/api/cb/state":cbState,"/api/cb/create":cbCreate,"/api/cb/join":cbJoin};
 function verify(init){
   try{
     const p=new URLSearchParams(init),hash=p.get("hash");p.delete("hash");
@@ -464,6 +484,8 @@ const server=http.createServer((req,res)=>{
       res.writeHead(out?200:400,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});res.end(JSON.stringify(out||{error:1}));
     });return;
   }
+  const lm=req.method==="GET"&&/^\/api\/live\/feed\?m=(case|up|craft)$/.exec(req.url);
+  if(lm){const out=liveFeed(lm[1]);res.writeHead(200,{...h,"Content-Type":"application/json","Cache-Control":"no-store"});return res.end(JSON.stringify(out))}
   const qm=req.method==="GET"&&/^\/api\/profile\/([a-f0-9]{16})(\?.*)?$/.exec(req.url);
   if(qm){
     const out=profile(qm[1]);
