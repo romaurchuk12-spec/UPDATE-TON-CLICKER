@@ -181,6 +181,38 @@ nav button{font-size:11px!important}
 .rl .it span{font-size:13px;font-weight:700;color:#fff}
 .csh .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}.csh .hd h2{margin:0;font-size:20px}
 .csh .hd .cl{position:static}
+.rlm.multi{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
+.rlm .rcell{position:relative;flex:none;overflow:hidden;border-radius:8px}
+.rlm .rcell .rl{position:absolute;left:0;top:0;transform-origin:0 0}
+.rlm.multi .rcell{animation:mcin .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i,0)*90ms)}
+.rlm.multi .rcell:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(130,185,255,.6) 50%,transparent 70%);transform:translateX(-130%);animation:mcsh .85s ease-out both;animation-delay:calc(var(--i,0)*90ms + .3s)}
+.rlm:not(.multi) .rl{animation:mcone .4s ease-out}
+.rlm.multi .rcell{contain:layout paint;transform:translateZ(0)}
+.rlm.multi .it img{filter:none!important}
+.rlm.multi .it{background:#1a3355!important;box-shadow:none!important}
+.rlm.multi.done .rcell{animation:none!important}
+.rlm.multi.done .rcell:after{display:none!important}
+.rlm.multi .tr{will-change:transform;backface-visibility:hidden}
+@keyframes mcin{0%{opacity:0;transform:scale(.25) translateY(22px) rotate(-6deg);filter:brightness(2.4)}55%{opacity:1;filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mcsh{to{transform:translateX(130%)}}
+@keyframes mcone{0%{opacity:.4;transform:scale(.94)}100%{opacity:1;transform:none}}
+.mxs button.on{animation:mxp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mxp{0%{transform:scale(.8)}100%{transform:none}}
+.csh .spin.pulse{animation:mcpl .4s ease-out}
+@keyframes mcpl{0%{transform:scale(1)}40%{transform:scale(1.07);box-shadow:0 0 22px rgba(63,125,255,.8)}100%{transform:scale(1)}}
+.mcsp{position:fixed;z-index:70;pointer-events:none;font-size:15px;animation:mcsp .8s ease-out forwards}
+@keyframes mcsp{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1)}}
+.mxs{display:flex;justify-content:center;gap:8px;margin:18px 0 0}
+.mxs button{min-width:56px;height:38px;border:0;border-radius:11px;background:#0b1424;color:#7c93b9;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:inset 0 0 0 1px #17294a;transition:.18s}
+.mxs button.on{background:linear-gradient(180deg,#3f7dff,#1f46c8);color:#fff;box-shadow:0 2px 12px rgba(43,115,232,.5)}
+.mxs button:active{transform:scale(.94)}
+.csh.won>.rlm,.csh.won>.mxs{display:none}
+.csh .mxs+.spin{margin-top:14px}
+.dgr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;margin:6px 0 14px}
+.dgt{width:calc((100% - 16px)/3);min-width:96px;box-sizing:border-box;padding:10px 4px 8px;border-radius:14px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--g) 40%,transparent),transparent 65%),#060b14;display:flex;flex-direction:column;align-items:center;gap:4px;animation:dpop .5s cubic-bezier(.2,1.4,.4,1) both}
+.dgt img{width:70px;height:70px;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5))}
+.dgt b{max-width:100%;font-size:12px;font-weight:600;color:#fff;text-align:center;line-height:1.15;padding:0 3px}
+.dgt span{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#cfe0ff}.dgt span .ton{width:13px;height:13px}
 .csh .spin{margin:14px 0 6px;background:#2551e5}.csh .spin:disabled{opacity:.6}
 .csh{background:#0a1527;color:#f5f5f5;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .csh .hero2{position:relative;height:230px;background:linear-gradient(180deg,#173056,#0f2242);display:grid;place-items:center}
@@ -229,6 +261,14 @@ nav button{font-size:10px!important;min-width:0;padding-left:0;padding-right:0;l
 .ugm{display:flex;width:min(88%,340px);margin:0 auto 16px;background:#112240;border-radius:16px;padding:3px;align-items:center}
 .ugm span{flex:1;text-align:center;padding:9px 0;border-radius:13px;font-size:14px;font-weight:700;color:#7d97ba;white-space:nowrap}
 .ugm span.on{background:linear-gradient(180deg,#3c76fb,#1b44b8);color:#fff}
+.ugm span[data-k]{cursor:pointer}
+.ugton{width:min(88%,340px);margin:-4px auto 14px;display:flex;align-items:center;gap:10px}.ugton img{width:28px;height:28px;flex:none}.ugton input{flex:1;min-width:0}
+.ugtv{font-size:15px;font-weight:700;color:#cfe0ff}.ugtv b{font-size:30px;color:#fff}.ugtv small{color:#7d97ba;font-size:12px;font-weight:600}
+.ugton input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:6px;margin:8px 0;outline:0;background:linear-gradient(90deg,#3c76fb var(--p,0%),#243447 var(--p,0%))}
+.ugton input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #3c76fb;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ugton input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #3c76fb}
+.ugtq{display:flex;gap:6px}.ugtq button{flex:1;padding:7px 0;border-radius:11px;border:0;background:#1b335d;color:#9db8e0;font-weight:700;font-size:13px}
+.ugtn{font-size:11.5px;color:#7d97ba;margin-top:8px}.ugtl{text-align:center;color:#7d97ba;font-size:13px;font-weight:600;margin:0 0 10px}
 .ugm b{margin-left:4px;color:#7d97ba}.ugm b.g,.rb.g{color:#5be08a}.ugm b.y,.rb.y{color:#ffc64a}.ugm b.r,.rb.r{color:#ff7a70}
 .ugs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 2px 16px}
 .ugs>div{position:relative;aspect-ratio:1;border-radius:22px;background:linear-gradient(180deg,#13264a,#0f1f3a);border:2px solid #234068;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;padding:8px;transition:border-color .2s,transform .12s;min-width:0}
@@ -382,6 +422,9 @@ nav button.on{text-shadow:0 0 14px rgba(77,134,255,.55)}
 .lvs.off .lvl,.lvs.off .lvx{display:none}
 .lvs.off .lvb{width:auto;flex-direction:row;height:30px;padding:0 14px}.lvs.off .lvb span{writing-mode:horizontal-tb;transform:none}
 #v6:not(.in) #lv-uc{display:none!important}
+.lvgs{display:flex;align-items:center;flex:none}.lvgs img{width:38px;height:38px;object-fit:contain;margin-left:-14px;flex:none}.lvgs img:first-child{margin-left:0}
+.lvmore{margin-left:4px;font-size:13px;font-weight:800;color:#cfd3ff}
+.lvn{font-size:13px;font-weight:700;color:#cfd3ff;margin-left:2px}
 </style>
 <style id="snow-css">
 #snow-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -752,7 +795,7 @@ const CNP=2500;/* цена своего номера */
 const numById=id=>{const x=NUMS.find(y=>y.id===id);if(x)return x;const m=/^c(\d{8})$/.exec(String(id||""));return m?{id:String(id),n:"+888 "+m[1].slice(0,4)+" "+m[1].slice(4),p:CNP}:null};
 let cnDraft="";
 const UPS=[{id:"tap",n:"Сила тапа",d:"+0.005 TON за тап",b:0.5,k:1.55},{id:"auto",n:"Майнер",d:"+0.01 TON в секунду",b:1,k:1.6},{id:"mult",n:"Буст дохода",d:"+10% ко всему доходу",b:10,k:2.1}];
-const DEF={prof:{name:"Игрок",user:"",num:"",av:"",st:"",bg:[],ph:"",col:""},list:{},bal:0,lv:{tap:0,auto:0,mult:0},own:{},cp:{},nums:[],taps:0,tot:0,snd:"",snds:[],fast:false,lvc:{}};
+const DEF={prof:{name:"Игрок",user:"",num:"",av:"",st:"",bg:[],ph:"",col:""},list:{},bal:0,lv:{tap:0,auto:0,mult:0},own:{},cp:{},nums:[],taps:0,tot:0,snd:"",snds:[],fast:false,lvc:{},cbton:false};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const o=JSON.parse(localStorage.getItem("tonclk2")||"null");if(o){S=Object.assign(S,o);S.lv=Object.assign({tap:0,auto:0,mult:0},o.lv)}}catch(e){}
 const P={},B={};N.forEach(x=>{P[x.id]=x.p;B[x.id]=x.p});
@@ -769,7 +812,7 @@ const cnt=id=>S.own[id]?(S.cp&&S.cp[id]&&S.cp[id].length)||1:0;
 const copyKey=(id,sn)=>id+":"+sn;
 const newSn=(n,used)=>{for(let t=0;t<60;t++){const v=1+Math.floor(Math.random()*n.s);if(!used.includes(v))return v}let v=1;while(used.includes(v))v++;return v};
 function mig(){
- if(!S.lvc||typeof S.lvc!=="object")S.lvc={};
+ if(!S.lvc||typeof S.lvc!=="object")S.lvc={};if(typeof S.cbton!=="boolean")S.cbton=false;
  if(!Array.isArray(S.mkd))S.mkd=[];
  if(!Array.isArray(S.snds))S.snds=[];if(typeof S.snd!=="string")S.snd="";if(typeof S.fast!=="boolean")S.fast=false;
  if(!S.cp||typeof S.cp!=="object"||Array.isArray(S.cp))S.cp={};
@@ -878,12 +921,12 @@ const TONI='<svg class="ton" aria-hidden="true" viewBox="0 0 32 32"><circle cx="
 const pcf=w=>{const v=w*100;return v<1?String(+v.toFixed(2)):v.toFixed(1)};
 const rItem=n=>`<div class="it" style="--g:${n.bg[0]}"><img src="${IMGP[n.id]}" alt=""><b>${n.n}</b>${HPR||n.ton?"":`<span>${TONI}${fmt(n.p,2)}</span>`}</div>`;
 function rPick(pl){let r=Math.random();for(const x of pl){if(r<x.w)return x.n;r-=x.w}return pl[pl.length-1].n}
-let RIDLE=[];
-function caseHtml(c){HPR=!!c.hp;const pl=cpool(c).sort((a,b)=>b.w-a.w);RIDLE=Array.from({length:9},()=>rPick(pl));
- return `<div class="csh"><div class="chd"><button class="cbk2" data-close aria-label="Назад">‹</button><h2>${c.n}</h2><div class="cbal">${TONI}<span id="cbal">${$("#bal").textContent}</span></div></div><div class="rl"><div class="vp"><div class="tr" id="rtr">${RIDLE.map(rItem).join("")}</div></div><i class="mk"></i></div><button class="spin" id="cob" data-copen="${c.id}">Открыть за ${TONI}${fmt(c.p,2)}</button>${fastBtn()}<div class="wh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9"/></svg>Что в кейсе?</div><div class="wg">${pl.slice().sort((a,b)=>b.n.p-a.n.p).map(x=>`<div class="wc" style="--g:${x.n.bg[0]}"><button type="button" class="wi" aria-label="Шанс выпадения">i</button><img src="${IMGP[x.n.id]}" alt=""><b>${x.n.n}</b>${c.hp||x.n.ton?"":`<span>${TONI}${fmt(x.n.p,2)}</span>`}<em>Шанс ${pcf(x.w)}%</em></div>`).join("")}</div></div>`}
+let RIDLE=[],RIDLES=[],MC=1;/* MC - сколько кейсов открываем за раз (1-5) */
+function caseHtml(c){HPR=!!c.hp;const pl=cpool(c).sort((a,b)=>b.w-a.w);RIDLE=Array.from({length:9},()=>rPick(pl));RIDLES=[RIDLE];
+ return `<div class="csh"><div class="chd"><button class="cbk2" data-close aria-label="Назад">‹</button><h2>${c.n}</h2><div class="cbal">${TONI}<span id="cbal">${$("#bal").textContent}</span></div></div><div class="rlm" id="rlm"><div class="rl"><div class="vp"><div class="tr" id="rtr">${RIDLE.map(rItem).join("")}</div></div><i class="mk"></i></div></div><div class="mxs">${[2,3,4,5].map(k=>`<button type="button" class="${MC===k?"on":""}" data-mx="${k}">×${k}</button>`).join("")}</div><button class="spin" id="cob" data-copen="${c.id}">Открыть за ${TONI}${fmt(c.p*MC,2)}</button>${fastBtn()}<div class="wh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9"/></svg>Что в кейсе?</div><div class="wg">${pl.slice().sort((a,b)=>b.n.p-a.n.p).map(x=>`<div class="wc" style="--g:${x.n.bg[0]}"><button type="button" class="wi" aria-label="Шанс выпадения">i</button><img src="${IMGP[x.n.id]}" alt=""><b>${x.n.n}</b>${c.hp||x.n.ton?"":`<span>${TONI}${fmt(x.n.p,2)}</span>`}<em>Шанс ${pcf(x.w)}%</em></div>`).join("")}</div></div>`}
 const fastBtn=()=>`<button class="fsw${S.fast?" on":""}" data-fast aria-label="Быстрый режим"><span>Обычный</span><span>⚡ Быстрый режим</span></button>`;
 function rPos(tr,i){const w=tr.parentElement.clientWidth;return w/2-(i*RSTEP+RTW/2)}
-function openCase(id,anim){const c=CASES.find(x=>x.id===id);csOpen=true;cur=null;const d=$("#dc");d.className=anim?"sr":"";void d.offsetWidth;d.innerHTML=caseHtml(c);$("#ov").classList.add("on");const tr=$("#rtr");if(tr)tr.style.transform=`translateX(${rPos(tr,4)}px)`}
+function openCase(id,anim){const c=CASES.find(x=>x.id===id);csOpen=true;cur=null;const d=$("#dc");d.className=anim?"sr":"";void d.offsetWidth;d.innerHTML=caseHtml(c);$("#ov").classList.add("on");const tr=$("#rtr");if(tr)tr.style.transform=`translateX(${rPos(tr,4)}px)`;if(MC>1)mcLayout()}
 /* ===== Окно выпавшего подарка по центру: «Продать за» и «Крутить ещё» ===== */
 let CDR=null;
 function cdShow(c,pick,o){
@@ -918,24 +961,79 @@ document.addEventListener("click",e=>{
  if(e.target.closest("[data-cdagain]")){cdAgain();return}
  if(e.target.id==="cdrop")cdClose();
 });
+const MCPER={2:2,3:2,4:2,5:3};
+/* раскладка рулеток: 2 - рядом; 3 - две сверху, одна снизу; 4 - 2+2; 5 - 3 сверху, 2 снизу */
+function mcLayout(){
+ const box=$("#rlm"),cb=$("#cob");if(!box||!cb)return;
+ const c=CASES.find(x=>x.id===cb.dataset.copen);if(!c)return;HPR=!!c.hp;
+ const pl=cpool(c).sort((a,b)=>b.w-a.w);
+ RIDLES=Array.from({length:MC},()=>Array.from({length:9},()=>rPick(pl)));RIDLE=RIDLES[0];
+ if(MC===1){
+  box.className="rlm";
+  box.innerHTML=`<div class="rl"><div class="vp"><div class="tr" id="rtr">${RIDLE.map(rItem).join("")}</div></div><i class="mk"></i></div>`;
+ }else{
+  const per=MCPER[MC],gap=6,W=box.clientWidth||340,cw=(W-gap*(per-1))/per,s=cw/340;
+  box.className="rlm multi";
+  box.innerHTML=RIDLES.map((a,i)=>`<div class="rcell" style="--i:${i};width:${cw.toFixed(1)}px;height:${Math.round(232*s)}px"><div class="rl" style="width:340px;transform:scale(${s.toFixed(4)})"><div class="vp"><div class="tr"${i?"":' id="rtr"'}>${a.map(rItem).join("")}</div></div><i class="mk"></i></div></div>`).join("");
+ }
+ $$("#rlm .tr").forEach(tr=>{tr.style.transform=`translateX(${rPos(tr,4)}px)`});
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-mx]");if(!b)return;
+ const cb=$("#cob");if(!cb||cb.disabled)return;
+ const k=+b.dataset.mx,prevMC=MC;MC=MC===k?1:k;
+ const c=CASES.find(x=>x.id===cb.dataset.copen);HPR=!!c.hp;
+ $$("[data-mx]").forEach(x=>x.classList.toggle("on",+x.dataset.mx===MC));
+const old=Math.max(1,prevMC)*c.p,nw=c.p*MC,t0=performance.now();
+ (function f(t){const q=Math.min(1,(t-t0)/380);cb.innerHTML=`Открыть за ${TONI}${fmt(q<1?old+(nw-old)*q:nw,2)}`;if(q<1)requestAnimationFrame(f)})(t0);
+ cb.classList.remove("pulse");void cb.offsetWidth;cb.classList.add("pulse");
+ mcLayout();
+ const r=b.getBoundingClientRect(),E=["✦","✨","⭐","✦"];
+ for(let i=0;i<10;i++){const s=document.createElement("span"),a=Math.PI*2*i/10+Math.random()*.5,d=36+Math.random()*34;s.className="mcsp";s.textContent=E[i%4];s.style.left=(r.left+r.width/2-7)+"px";s.style.top=(r.top+r.height/2-7)+"px";s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d-14+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),850)}
+});
+function cdShowMulti(c,R,tr){
+ const page=$("#dc .csh"),worth=R.reduce((a,r)=>a+r.pick.p,0),sv=R.reduce((a,r)=>a+(r.full||r.ton?0:sellV(r.pick)),0);
+ if(!page||!tr||!tr.isConnected||!$("#ov").classList.contains("on")){toast("Выпало подарков: "+R.length+" на "+fmt(worth,2)+" TON");return}
+ CDR={c,multi:R,n:R[0].pick,sn:0,sv,full:true};
+ const old=$("#drop");if(old)old.remove();
+ const h2=page.querySelector(".chd h2");h2.dataset.case=h2.dataset.case||h2.textContent;h2.textContent="Выпало ×"+R.length;
+ const tile=r=>`<div class="dgt" style="--g:${r.pick.bg[0]}"><img src="${IMGP[r.pick.id]}" alt=""><b>${esc(r.pick.n)}</b><span>${r.ton?"+"+fmt(r.pick.p,2)+" TON":r.full?"продан за "+fmt(r.back,2):TONI+fmt(r.pick.p,2)}</span></div>`;
+ page.querySelector(".chd").insertAdjacentHTML("afterend",`<div id="drop"><div class="dgr">${R.map(tile).join("")}</div><div class="dsub">Все подарки уже в вашей коллекции. Общая стоимость: ${fmt(worth,2)} TON</div><button type="button" class="dagain" data-cdagain><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13a7.5 7.5 0 1 0-7.5 7.5H20m-3-3.5l3.5 3.5L17 24"/></svg>Открыть еще ×${R.length}</button>${sv>0?`<button type="button" class="dsell" data-cdsellall>Продать все за ${TONI}${fmt(sv,2)}</button>`:""}</div>`);
+ page.classList.add("won");$("#sh").scrollTop=0;
+}
+function cdSellAll(){
+ const d=CDR;if(!d||!d.multi)return;let sum=0,k=0;
+ for(const r of d.multi){if(r.full||r.ton)continue;const id=r.pick.id;if(!(S.cp[id]||[]).includes(+r.sn))continue;sum+=sellV(r.pick);subOne(id,r.sn);navL=navL.filter(x=>x!==id+":"+r.sn);k++}
+ if(!k){toast("Эти подарки уже проданы");cdClose();return}
+ S.bal+=sum;save();head();render();toast("Продано подарков: "+k+" за "+fmt(sum,2)+" TON");CDR=null;cdClose();
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-cdsellall]"))cdSellAll()});
 function doCase(id){
  const c=CASES.find(x=>x.id===id);HPR=!!c.hp;
- if(S.bal<c.p){const x=$("#cob");if(x){x.classList.remove("sk");void x.offsetWidth;x.classList.add("sk")}toast("Не хватает "+fmt(c.p-S.bal,2)+" TON");return}
- const pl=cpool(c),pick=rPick(pl);
- S.bal-=c.p;const ton=!!pick.ton,have=ton?0:cnt(pick.id),dup=have>0,full=have>=MAXQ;let back=0;
- let sn=0;if(ton){S.bal+=pick.p}else if(full){back=sellV(pick);S.bal+=back}else{addOne(pick);sn=(S.cp[pick.id]||[]).slice(-1)[0]||0}
- const now=ton?0:cnt(pick.id);
+ const n=MC,tot=Math.round(c.p*n*100)/100;
+ if(S.bal<tot){const x=$("#cob");if(x){x.classList.remove("sk");void x.offsetWidth;x.classList.add("sk")}toast("Не хватает "+fmt(tot-S.bal,2)+" TON");return}
+ const pl=cpool(c);S.bal-=tot;const R=[];
+ for(let i=0;i<n;i++){
+  const pick=rPick(pl),ton=!!pick.ton,have=ton?0:cnt(pick.id),dup=have>0,full=have>=MAXQ;let back=0,sn=0;
+  if(ton){S.bal+=pick.p}else if(full){back=sellV(pick);S.bal+=back}else{addOne(pick);sn=(S.cp[pick.id]||[]).slice(-1)[0]||0}
+  R.push({pick,ton,dup,full,back,sn,now:ton?0:cnt(pick.id)});
+ }
  save();head();render();
- const tr=$("#rtr"),bt=$("#cob");if(bt)bt.disabled=true;
- const WI=S.fast?18:44,arr=RIDLE.slice();while(arr.length<WI)arr.push(rPick(pl));arr[WI]=pick;for(let i=0;i<6;i++)arr.push(rPick(pl));
- let dur=S.fast?650:4200;
- if(tr){tr.style.transition="none";tr.innerHTML=arr.map(rItem).join("");tr.style.transform=`translateX(${rPos(tr,4)}px)`;void tr.offsetWidth;
-  const jit=(Math.random()-.5)*(RTW*.7);
-  tr.style.transition=`transform ${dur}ms ${S.fast?"cubic-bezier(.25,.6,.2,1)":"cubic-bezier(.12,.55,.12,1)"}`;tr.style.transform=`translateX(${rPos(tr,WI)+jit}px)`}
- else dur=300;
+ const trs=$$("#rlm .tr"),bt=$("#cob");if(bt)bt.disabled=true;
+ {const bx=$("#rlm");if(bx&&n>1)bx.classList.add("done")}
+ const WI=n>1?(S.fast?14:n>3?24:30):(S.fast?18:44);let dur=S.fast?650:4200;
+ if(trs.length){
+  trs.forEach((tr,i)=>{
+   const arr=(RIDLES[i]||RIDLE).slice();while(arr.length<WI)arr.push(rPick(pl));arr[WI]=R[i].pick;for(let k=0;k<6;k++)arr.push(rPick(pl));
+   tr.style.transition="none";tr.innerHTML=arr.map(rItem).join("");tr.style.transform=`translateX(${rPos(tr,4)}px)`;void tr.offsetWidth;
+   const jit=(Math.random()-.5)*(RTW*.7);
+   tr.style.transition=`transform ${dur}ms ${S.fast?"cubic-bezier(.25,.6,.2,1)":"cubic-bezier(.12,.55,.12,1)"}`;tr.style.transform=`translateX(${rPos(tr,WI)+jit}px)`;
+  });
+ }else dur=300;
  setTimeout(()=>{
-  if(!ton)lvPush("case",pick);
-  cdShow(c,pick,{dup,full,back,now,sn,tr,ton});
+  lvPushMany("case",R.filter(r=>!r.ton).map(r=>r.pick));
+  if(n===1){const r=R[0];cdShow(c,r.pick,{dup:r.dup,full:r.full,back:r.back,now:r.now,sn:r.sn,tr:trs[0],ton:r.ton})}
+  else cdShowMulti(c,R,trs[0]);
  },dur+(S.fast?120:250));
 }
 function nav(s){if(PVW||csOpen)return;const i=(navL.indexOf(curKey())+s+navL.length)%navL.length;setCur(navL[i]);sheet(s)}
@@ -1262,7 +1360,7 @@ function addSn(n,sn){mig();const a=S.cp[n.id]||(S.cp[n.id]=[]);if(!a.includes(sn
 /* забираем записи почты: продажа (+TON), покупка (подарок, -TON), возврат снятого лота. Каждая запись обрабатывается один раз */
 function applyBox(a){
  if(!Array.isArray(a)||!a.length)return;
- let sold=0,soldN=0,msg="",ch=false;
+ let sold=0,soldN=0,msg="",ch=false,cbT=0;
  for(const x of a){
   if(!x||!x.k||S.mkd.includes(x.k))continue;
   if(x.t==="promo"){const m=Math.max(0,Number(x.amt)||0);S.bal+=m;sold+=m;msg="Промокод активирован: +"+fmt(m,2)+" TON";S.mkd.push(x.k);ch=true;continue}
@@ -1272,7 +1370,7 @@ function applyBox(a){
   if(x.t==="cbr"){const m=Math.max(0,Number(x.amt)||0);S.bal+=m;sold+=m;msg="Батл отменён: ставка возвращена +"+fmt(m,2)+" TON";S.mkd.push(x.k);ch=true;continue}
   if(x.t==="adv"){const m=Math.max(0,Number(x.amt)||0);S.bal+=m;sold+=m;msg="🎄 Адвент-календарь: +"+fmt(m,2)+" TON";S.mkd.push(x.k);ch=true;continue}
   if(x.t==="advg"){const g=get(x.g),q=Math.floor(Number(x.sn));if(g&&q>=1){if(cnt(g.id)>=MAXQ){const m=sellV(g);S.bal+=m;sold+=m}else{mig();const a=S.cp[g.id]||[];addSn(g,a.includes(q)?newSn(g,a):q)}msg="🎄 Адвент-календарь: «"+g.n+"»"}S.mkd.push(x.k);ch=true;continue}
-  if(x.t==="cbg"){const g=get(x.g),q=Math.floor(Number(x.sn));if(g&&q>=1){if(cnt(g.id)>=MAXQ){const m=sellV(g);S.bal+=m;sold+=m}else{mig();const a=S.cp[g.id]||[];addSn(g,a.includes(q)?newSn(g,a):q)}msg="🏆 Победа в кейс батле! Подарки получены"}S.mkd.push(x.k);ch=true;continue}
+  if(x.t==="cbg"){const g=get(x.g),q=Math.floor(Number(x.sn));if(g&&q>=1){if(S.cbton){const m=sellV(g);S.bal+=m;sold+=m;cbT+=m;msg="🏆 Победа в кейс батле: +"+fmt(cbT,2)+" TON"}else{if(cnt(g.id)>=MAXQ){const m=sellV(g);S.bal+=m;sold+=m}else{mig();const a=S.cp[g.id]||[];addSn(g,a.includes(q)?newSn(g,a):q)}msg="🏆 Победа в кейс батле! Подарки получены"}}S.mkd.push(x.k);ch=true;continue}
   const n=get(x.g);if(!n)continue;
   const sn=Math.floor(Number(x.sn));if(!(sn>=1))continue;
   if(x.t==="sold"){const m=Math.max(0,Number(x.amt)||0);S.bal+=m;sold+=m;soldN++;msg="Продан «"+n.n+"» №"+sn+": +"+fmt(m,2)+" TON"}
@@ -1375,7 +1473,7 @@ async function mkCancel(k){
 
 /* ===== УЛУЧШЕНИЯ → АПГРЕЙД ===== */
 /* ставишь свой подарок на кон, выбираешь цель из маркета: чем дороже цель, тем ниже шанс; не повезло, подарок сгорает */
-var UG={stake:null,target:null,list:0,busy:false,rot:0,tab:"up",arc:null};
+var UG={mode:"gift",ton:0,stake:null,target:null,list:0,busy:false,rot:0,tab:"up",arc:null};
 /* начало зелёной полоски шанса (градусы по часовой от верха): случайное, пока не поменяли подарок или цель */
 function ugArc(){if(UG.arc==null)UG.arc=Math.random()*360;return UG.arc}
 const UG_TABS=[{id:"up",n:"Апгрейд"},{id:"craft",n:"Крафт"},{id:"bet",n:"Онлайн игры"}];
@@ -1384,40 +1482,61 @@ const UGU={};
 function ugImg(id){return IMGP[id]||IMG[id]||""}
 const ugChance=(sp,tp)=>Math.max(.3,Math.min(60,Math.round(sp/tp*65*10)/10));
 const ugCol=c=>c>=25?"g":c>=10?"y":"r";
+const UGTMAX=6000;
+const UGTON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#0098ea"/><path d="M30 30h40c3 0 5 3 3.5 6L52 72c-1 2-3 2-4 0L26.500 36c-1.500-3 .5-6 3.500-6zm5 6 15 28V36zm30 0H52v28z" fill="#fff" fill-rule="evenodd"/></svg>');
+const ugMax=()=>Math.max(0,Math.min(UGTMAX,Math.floor(S.bal)));
+const ugAmt=()=>{const m=ugMax();if(m<1)return 0;let a=Math.round(UG.ton)||0;return Math.max(0,Math.min(m,a))};
+const ugSP=s=>(s.g?P[s.g.id]:0)+s.amt;
 function ugStake(){
- if(!UG.stake)return null;
- const [id,sn]=UG.stake.split(":"),n=get(id);
- if(!n||!((S.cp&&S.cp[id])||[]).includes(+sn)||S.list[UG.stake]){UG.stake=null;return null}
- return{n,sn:+sn,key:UG.stake};
+ let g=null,sn=0;
+ if(UG.stake){const [id,x]=UG.stake.split(":"),n=get(id);
+  if(!n||!((S.cp&&S.cp[id])||[]).includes(+x)||S.list[UG.stake])UG.stake=null;else{g=n;sn=+x}}
+ const amt=ugAmt();
+ if(!g&&amt<1)return null;
+ return{g,amt,ton:!g,n:g||{id:"",n:amt+" TON"},sn,key:UG.stake};
 }
+function ugS0(s){
+ if(!s)return '<span class="plus">+</span><b class="t">Выберите<br>подарок</b>';
+ if(s.g)return `<img src="${ugImg(s.g.id)}" alt=""><span class="nm" id="ugsn">${s.g.n} №${s.sn}${s.amt?" + "+s.amt+" TON":""}</span><span class="pr" id="ugsp">${fmt(ugSP(s),2)} TON</span>`;
+ return `<img src="${UGTON}" alt=""><span class="nm" id="ugsn">${s.amt} TON</span><span class="pr" id="ugsp">Ставка</span>`;
+}
+function ugSlotTxt(){const s=ugStake(),a=$("#ugsn"),p=$("#ugsp");if(!s||!a)return;
+ if(s.g){a.textContent=s.g.n+" №"+s.sn+(s.amt?" + "+s.amt+" TON":"");if(p)p.textContent=fmt(ugSP(s),2)+" TON"}else a.textContent=s.amt+" TON"}
 function ugCalc(){
  const s=ugStake(),t=UG.target?get(UG.target):null;
  if(!s||!t){return null}
- const sp=P[s.n.id],tp=P[t.id];
+ const sp=ugSP(s),tp=P[t.id];
+ if(tp<=sp)return null;
  return{s,t,sp,tp,ch:ugChance(sp,tp)};
+}
+function ugTonHTML(){
+ const m=ugMax(),a=ugAmt();
+ return `<div class="ugton"><img src="${UGTON}" alt="TON"><input type="range" id="ugton" min="0" max="${Math.max(m,1)}" step="1" value="${a}"${m<1?" disabled":""} style="--p:${m>=1?a/m*100:0}%"></div>`;
 }
 function ugHTML(){
  if(UG.tab==="craft")return crHTML();
  if(UG.tab==="bet")return btHTML();
  UG.rot=0;
+ const LI=UG.list;
  const c=ugCalc(),s=ugStake(),t=UG.target?get(UG.target):null;
  const len=c?c.ch/100*UGC:0;
  const arc=ugArc();
  const wheel=`<div class="ugw" id="ugw"><svg class="uga" viewBox="0 0 300 300"><g transform="rotate(${(arc-90).toFixed(2)} 150 150)"><circle cx="150" cy="150" r="${UGR}" fill="none" stroke="${c?"#1b335d":"#243447"}" stroke-width="14" id="ugf"/><circle cx="150" cy="150" r="${UGR}" fill="none" stroke="#34c46a" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${UGC.toFixed(2)}" id="ugsx"/></g></svg><svg viewBox="0 0 300 300"><defs><radialGradient id="ugg" cx="50%" cy="38%" r="72%"><stop offset="0" stop-color="#1e3967"/><stop offset="1" stop-color="#142746"/></radialGradient></defs><circle cx="150" cy="150" r="146" fill="none" stroke="#3c76fb" stroke-width="2.5"/><circle cx="150" cy="150" r="116" fill="url(#ugg)" stroke="#3c76fb" stroke-width="2.5"/></svg><div class="ugc" id="ugc">${t?`<img src="${ugImg(t.id)}" alt="${t.n}">`:'<span class="ugq">?</span>'}</div><svg class="ugr" id="ugr" viewBox="0 0 300 300"><polygon points="140,34 160,34 150,7" fill="#fff" stroke="#3c76fb" stroke-width="2.5" stroke-linejoin="round"/></svg></div>`;
  const slot=(i,x)=>`<div class="${UG.list===i?"act":""}" data-ug="slot${i}">${x}</div>`;
  const filled=(n,extra)=>`<img src="${ugImg(n.id)}" alt="${n.n}"><span class="nm">${n.n}${extra||""}</span><span class="pr" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span>`;
- const slots=slot(0,s?filled(s.n," №"+s.sn):'<span class="plus">+</span><b class="t">Выберите<br>подарок</b>')+slot(1,t?filled(t):'<span class="plus">+</span><b class="t">Выберите<br>цель</b>');
+ const slots=slot(0,ugS0(s))+slot(1,t?filled(t):'<span class="plus">+</span><b class="t">Выберите<br>цель</b>');
  let list="";
- if(!UG.list){
+ if(!LI){
   const cps=copies();
   list=cps.length?`<div class="g3 ugl">${cps.map(({n,sn})=>{const k=copyKey(n.id,sn),L=!!S.list[k];return `<div class="gtl ugt${UG.stake===k?" sel":""}${L?" dis":""}" data-ug="pk" data-k="${k}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb">${L?"🏷 ":""}№${sn}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🎁</b>У вас пока нет подарков<br><br><button class="btn" data-gon="1">Открыть маркет</button></div>`;
  }else{
-  const sp=s?P[s.n.id]:0,T=N.filter(n=>!n.ex&&P[n.id]>sp).sort((a,b)=>P[a.id]-P[b.id]);
-  list=T.length?`<div class="g3 ugl">${T.map(n=>{const ch=s?ugChance(P[s.n.id],P[n.id]):0;return `<div class="gtl ugt${UG.target===n.id?" sel":""}" data-ug="tg" data-k="${n.id}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb${s?" "+ugCol(ch):""}"${s?` data-ugc="${n.id}"`:' style="display:none"'}>${s?fmt(ch,1)+"%":""}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🏆</b>Нет подарков дороже выбранного</div>`;
+  const sp=s?ugSP(s):0,T=N.filter(n=>!n.ex&&P[n.id]>sp).sort((a,b)=>P[a.id]-P[b.id]);
+  list=T.length?`<div class="g3 ugl">${T.map(n=>{const ch=s?ugChance(sp,P[n.id]):0;return `<div class="gtl ugt${UG.target===n.id?" sel":""}" data-ug="tg" data-k="${n.id}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb${s?" "+ugCol(ch):""}"${s?` data-ugc="${n.id}"`:' style="display:none"'}>${s?fmt(ch,1)+"%":""}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🏆</b>Нет подарков дороже выбранного</div>`;
  }
  return `<div class="cst">${UG_TABS.map(x=>`<button class="${UG.tab===x.id?"on":""}" data-ug="tab" data-k="${x.id}">${x.n}</button>`).join("")}</div>`
   +wheel
   +`<button class="ugo${c&&!UG.busy?"":" off"}" data-ug="go">Улучшить</button>`
+  +ugTonHTML()
   +`<div class="ugm"><span class="on">Подарком</span><span id="ugch">шанс${c?` <b class="${ugCol(c.ch)}">${fmt(c.ch,1)}%</b>`:" <b>—</b>"}</span></div>`
   +`<div class="ugs">${slots}</div>`
   +`<div class="cst"><button class="${UG.list?"":"on"}" data-ug="l0">Мои подарки</button><button class="${UG.list?"on":""}" data-ug="l1">Выбрать улучшение</button></div>`
@@ -1438,10 +1557,14 @@ function ugLive(){
  if(c){
   const sx=$("#ugsx");if(sx)sx.setAttribute("stroke-dasharray",(c.ch/100*UGC).toFixed(2)+" "+UGC.toFixed(2));
   const ch=$("#ugch");if(ch)ch.innerHTML='шанс <b class="'+ugCol(c.ch)+'">'+fmt(c.ch,1)+"%</b>";
+ }else{
+  const sx=$("#ugsx");if(sx)sx.setAttribute("stroke-dasharray","0 "+UGC.toFixed(2));
+  const ch=$("#ugch");if(ch)ch.innerHTML="шанс <b>—</b>";
  }
+ ugSlotTxt();
  $$("#up [data-ugp]").forEach(e=>e.textContent=fmt(P[e.dataset.ugp],2)+" TON");
  const s=ugStake();
- if(s)$$("#up [data-ugc]").forEach(e=>{const ch=ugChance(P[s.n.id],P[e.dataset.ugc]);e.textContent=fmt(ch,1)+"%";e.className="rb "+ugCol(ch)});
+ if(s)$$("#up [data-ugc]").forEach(e=>{const ch=ugChance(ugSP(s),P[e.dataset.ugc]);e.textContent=fmt(ch,1)+"%";e.className="rb "+ugCol(ch)});
 }
 setInterval(ugLive,1500);
 function ugRun(){
@@ -1452,7 +1575,8 @@ function ugRun(){
  UG.busy=true;
  const ch=c.ch,win=Math.random()*100<ch,stake=c.s,target=c.t;
  /* результат применяется сразу: подарок-ставка уходит, при удаче приходит цель */
- subOne(stake.n.id,stake.sn);
+ if(stake.amt>0){if(S.bal<stake.amt){UG.busy=false;toast("Не хватает TON");return}S.bal=Math.round((S.bal-stake.amt)*1e6)/1e6}
+ if(stake.g)subOne(stake.g.id,stake.sn);
  let gotSn=0;
  if(win){addOne(target);const a=S.cp[target.id];gotSn=a[a.length-1]}
  chk();save();render();
@@ -1477,11 +1601,20 @@ function ugDone(win,stake,target,sn,ch){
   toast("🎉 Получен «"+target.n+"» №"+sn);
  }else{
   if(w)w.classList.add("lose");
-  if(ce)ce.innerHTML=`<img class="burn" src="${ugImg(stake.n.id)}" alt=""><span class="ugfire">🔥</span><div class="ugres bad">Сгорел</div>`;
-  toast("«"+stake.n.n+"» сгорел 🔥");
+  if(ce)ce.innerHTML=`<img class="burn" src="${stake.g?ugImg(stake.g.id):UGTON}" alt=""><span class="ugfire">🔥</span><div class="ugres bad">Сгорел</div>`;
+  toast(stake.g?"«"+stake.g.n+"»"+(stake.amt?" и "+stake.amt+" TON":"")+" сгорел 🔥":"🔥 "+stake.amt+" TON сгорели");
  }
- setTimeout(()=>{UG.busy=false;UG.stake=null;UG.arc=null;if(win)UG.target=null;UG.list=0;render();head();renderUp()},2700);
+ setTimeout(()=>{UG.busy=false;UG.stake=null;UG.arc=null;if(win)UG.target=null;UG.list=0;UG.ton=0;render();head();renderUp()},2700);
 }
+function ugTonFix(){const t=UG.target?get(UG.target):null,s=ugStake();if(t&&s&&P[t.id]<=ugSP(s))UG.target=null}
+$("#up").addEventListener("input",e=>{
+ if(e.target.id!=="ugton"||UG.busy)return;
+ const v=+e.target.value,m=ugMax(),was=ugStake();e.target.style.setProperty("--p",(m>0?v/m*100:0)+"%");
+ UG.ton=v;const s=ugStake();
+ if(!!was!==!!s||(was&&s&&was.g!==s.g)){const sl=$('#up [data-ug="slot0"]');if(sl)sl.innerHTML=ugS0(s)}
+ ugLive();
+});
+$("#up").addEventListener("change",e=>{if(e.target.id!=="ugton"||UG.busy)return;UG.ton=+e.target.value;ugTonFix();UG.arc=null;renderUp()});
 $("#up").addEventListener("click",e=>{
  const b=e.target.closest("[data-ug]");if(!b||UG.busy)return;
  const a=b.dataset.ug;
@@ -1493,7 +1626,7 @@ $("#up").addEventListener("click",e=>{
   UG.stake=UG.stake===k?null:k;UG.arc=null;
   if(UG.stake){
    const t=UG.target?get(UG.target):null;
-   if(t&&P[t.id]<=P[get(k.split(":")[0]).id])UG.target=null;
+   ugTonFix();
    UG.list=1;
   }
   renderUp();return;
@@ -1622,12 +1755,13 @@ function cbSum(a,k){let s=0;for(let i=0;i<k;i++){const n=get(a[i]);if(n)s+=n.p}r
 function cbGift(g){const n=get(g);return n?`<div class="cbi"><img src="${ugImg(g)}" alt=""><span>${n.n}</span><b>${fmt(n.p,2)}</b></div>`:""}
 function cbCol(b,w,k,fin){const p=b[w],d=b.drops[w],win=fin&&b.win===w;let h=`<div class="cbl${win?" w":""}"><div class="cbn">${p.name}${p.me?" (вы)":""}${win?" 🏆":""}</div>`;for(let i=0;i<b.n;i++)h+=i<k?cbGift(d[i]):`<div class="cbi q"><span>?</span></div>`;return h+`<div class="cbs">${fmt(cbSum(d,k),2)} TON</div></div>`}
 function cbCImg(b){const c=CASES.find(x=>x.id===b.cid)||CASES.find(x=>x.n===b.cn)||CASES[0];return c.img||CASEIMG}
+const cbTon=b=>b.drops?[].concat(b.drops.c,b.drops.j).reduce((s,g)=>{const n=get(g);return s+(n?sellV(n):0)},0):0;
 function cbCard(b,now){
  const ci=`<div class="ci"><img src="${cbCImg(b)}" alt=""><em>×${b.n}</em></div>`,nm=p=>esc(p.name)+(p.me?" (вы)":"");
  if(b.st==="open")return `<div class="cbr">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">${b.n} прокр. · ${fmt(b.cost,2)} TON</div><div class="cbm">Создал: ${nm(b.c)} · отмена через <span class="cbt" data-e="${CB.E[b.id]||0}"></span></div>${b.c.me?'<div class="cbm">Ждём соперника…</div>':`<button class="ugo" data-cb="join" data-k="${b.id}">Присоединиться · ${fmt(b.cost,2)} TON</button>`}</div></div>`;
  if(b.st==="cancel")return `<div class="cbr off">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">Батл отменён: никто не присоединился${b.c.me?". Ставка возвращена":""}</div></div></div>`;
  const t0=CB.T[b.id]==null?now:CB.T[b.id],fin=now>=t0+cbSp(b),wp=b[b.win];
- return `<div class="cbr">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">${nm(b.c)} vs ${nm(b.j)} · ${fmt(b.cost,2)} TON</div><div class="cbm${fin?" ok":""}">${fin?"Победил "+nm(wp)+": забирает "+(b.n*2)+(b.n*2===4?" подарка":" подарков"):"Идёт открытие кейсов…"}</div><button class="ugo cbw" data-cb="watch" data-k="${b.id}">${fin?"Посмотреть":"Смотреть"}</button></div></div>`;
+ return `<div class="cbr">${ci}<div class="inf"><b>${esc(b.cn)}</b><div class="cbm">${nm(b.c)} vs ${nm(b.j)} · ${fmt(b.cost,2)} TON</div><div class="cbm${fin?" ok":""}">${fin?"Победил "+nm(wp)+": забирает "+(b.n*2)+(b.n*2===4?" подарка":" подарков")+(wp.me&&S.cbton?" · в TON ≈ "+fmt(cbTon(b),2):""):"Идёт открытие кейсов…"}</div><button class="ugo cbw" data-cb="watch" data-k="${b.id}">${fin?"Посмотреть":"Смотреть"}</button></div></div>`;
 }
 function cbPaint(){
  const el=$("#cbw");if(!el||CB.sub!=="battle")return;
@@ -1635,7 +1769,7 @@ function cbPaint(){
  const open=CB.l.filter(b=>b.st==="open").sort((a,b)=>(CB.E[a.id]||0)-(CB.E[b.id]||0)),rest=CB.l.filter(b=>b.st!=="open").sort((a,b)=>+b.id.slice(1)-+a.id.slice(1));
  const rows=open.concat(rest),emp=Math.max(0,3-rows.length);
  const form=`<div class="cbsec" id="cbform">Создать батл</div><div class="cbp0"><div class="cbg">${CASES.filter(c=>!c.nb).map(c=>`<button class="cbk${c.id===CB.cid?" on":""}" data-cb="case" data-k="${c.id}"><img src="${c.img||CASEIMG}" alt=""><span>${c.n}</span><small>${fmt(c.p,2)} TON</small></button>`).join("")}</div><div class="cbq">Прокруток:${[2,3,4,5].map(n=>`<button class="${CB.n===n?"on":""}" data-cb="n" data-k="${n}">${n}</button>`).join("")}</div><button class="ugo" data-cb="create">Создать батл · ${fmt(cs.p*CB.n,2)} TON</button><div class="cbm">Соперник платит столько же. Побеждает тот, у кого выше сумма цен выпавших подарков, и забирает все подарки батла. Если за 1 минуту никто не присоединится, батл отменится, а деньги вернутся.</div></div>`;
- const html=`<div class="cbsec" style="margin-top:4px">Батлы</div>`+rows.map(b=>cbCard(b,now)).join("")+Array.from({length:emp},()=>`<div class="cbr emp" data-cb="slot"><div class="ci">＋</div><div class="inf"><b>Свободная линия</b><div class="cbm">Создайте батл ниже, и он появится здесь</div></div></div>`).join("")+form;
+ const html=`<button class="fq${S.cbton?" on":""}" data-cb="ton">Забирать выигрыш тонами: ${S.cbton?"вкл":"выкл"}</button><div class="cbm" style="text-align:center;margin:0 0 6px">${S.cbton?"Подарки из выигрыша сразу продаются по рыночной цене (−10%), TON приходят на баланс":"Сейчас выигрыш приходит подарками. Включите, чтобы получать его в TON"}</div><div class="cbsec" style="margin-top:4px">Батлы</div>`+rows.map(b=>cbCard(b,now)).join("")+Array.from({length:emp},()=>`<div class="cbr emp" data-cb="slot"><div class="ci">＋</div><div class="inf"><b>Свободная линия</b><div class="cbm">Создайте батл ниже, и он появится здесь</div></div></div>`).join("")+form;
  if(el._h!==html){el._h=html;el.innerHTML=html}
  el.querySelectorAll(".cbt").forEach(x=>{x.textContent=Math.max(0,Math.ceil((+x.dataset.e-now)/1000))+" с"});
  for(const b of CB.l)if((b.st==="run"||b.st==="done")&&b.win&&!CB.fx[b.id]&&CB.T[b.id]!=null&&now>=CB.T[b.id]+cbSp(b)){CB.fx[b.id]=1;if(b[b.win].me){try{stars()}catch(e){}}}
@@ -1687,7 +1821,7 @@ function cbmPaint(){
  {const ic=$("#cbmcs");if(ic)Array.prototype.forEach.call(ic.children,(im,i)=>{im.className=fin||i<r?"done":(i===r?"cur":"")})}
  $("#cbmst").textContent=fin?"Батл завершён":"Раунд "+(r+1)+" из "+n;
  const wp=b[b.win],rs=$("#cbmr");
- rs.className="cbmr"+(fin?" ok":"");rs.textContent=fin?"🏆 Победил "+wp.name+(wp.me?" (вы)":"")+": забирает "+(n*2)+(n*2===4?" подарка":" подарков"):"Открываем кейсы…";
+ rs.className="cbmr"+(fin?" ok":"");rs.textContent=fin?"🏆 Победил "+wp.name+(wp.me?" (вы)":"")+": забирает "+(n*2)+(n*2===4?" подарка":" подарков")+(wp.me&&S.cbton?" · в TON ≈ "+fmt(cbTon(b),2):""):"Открываем кейсы…";
 }
 setInterval(cbmPaint,200);
 document.addEventListener("click",e=>{
@@ -1715,6 +1849,7 @@ $("#up").addEventListener("click",e=>{
  if(a==="watch"){cbmOpen(k);return}
  else if(a==="slot"){const f=$("#cbform");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});return}
  else if(a==="case"){CB.cid=k;cbPaint()}else if(a==="n"){CB.n=+k;cbPaint()}
+ else if(a==="ton"){S.cbton=!S.cbton;save();toast(S.cbton?"Выигрыш в батлах будет приходить в TON":"Выигрыш в батлах будет приходить подарками");cbPaint()}
  else if(a==="create")cbAct("/api/cb/create",{cid:CB.cid,n:CB.n},"Батл создан: ждём соперника");
  else if(a==="join")cbAct("/api/cb/join",{bid:k},"Вы в батле!");
 });
@@ -2063,7 +2198,9 @@ function lvAv(e){
  return IMG[e.av]?`<img src="${IMG[e.av]}" alt="">`:esc((e.name||"И").slice(0,1).toUpperCase());
 }
 function lvCard(e,nw){
- return `<div class="lvc${nw?" nw":""}"><img class="lvg" src="${ugImg(e.g)}" alt=""><div class="lvi"><div class="lvr"><span class="lva">${lvAv(e)}</span><b>${esc(e.name||"Игрок")}</b></div><div class="lvv">${fmt(e.v,2)}${TONI}</div></div></div>`;
+ const ids=(e.gs&&e.gs.length>1?e.gs:[e.g]).filter(id=>get(id)),multi=ids.length>1,shown=ids.slice(0,6);
+ const gifts=multi?'<div class="lvgs">'+shown.map(id=>`<img src="${ugImg(id)}" alt="">`).join("")+(ids.length>6?'<span class="lvmore">+'+(ids.length-6)+'</span>':"")+'</div>':`<img class="lvg" src="${ugImg(e.g)}" alt="">`;
+ return `<div class="lvc${nw?" nw":""}">${gifts}<div class="lvi"><div class="lvr"><span class="lva">${lvAv(e)}</span><b>${esc(e.name||"Игрок")}</b></div><div class="lvv">${fmt(e.v,2)}${TONI}${multi?'<small class="lvn">×'+ids.length+'</small>':""}</div></div></div>`;
 }
 function lvRender(m){
  const box=lvBox(m);if(!box||lvMode()!==m)return;
@@ -2092,6 +2229,17 @@ async function lvPoll(){
  LV.pend=1;
  try{const r=await fetch(API+"/api/live/feed?m="+m),j=await r.json();if(j&&j.ok&&Array.isArray(j.list))lvMerge(m,j.list)}catch(e){}
  LV.pend=0;lvRender(m);
+}
+function lvPushMany(m,picks){
+ try{
+  picks=(picks||[]).filter(g=>g&&g.id);if(!picks.length)return;
+  if(picks.length===1){lvPush(m,picks[0]);return}
+  const v=+picks.reduce((s,g)=>s+(Number(P[g.id]||g.p)||0),0).toFixed(2),k=pid+"_"+Date.now().toString(36),gs=picks.map(g=>g.id).slice(0,10);
+  (LV.d[m]||(LV.d[m]=[])).unshift({k,g:gs[0],gs,v,name:(S.prof&&S.prof.name)||"Игрок",av:S.prof&&S.prof.av,loc:1,t:Date.now(),me:1});
+  LV.d[m].length=Math.min(LV.d[m].length,24);
+  lvRender(m);
+  fetch(API+"/api/live/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:(typeof tg!=="undefined"&&tg)?tg.initData:"",id:pid,m,g:gs[0],gs,v,k})}).catch(()=>{});
+ }catch(e){}
 }
 function lvPush(m,g){
  try{

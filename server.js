@@ -356,6 +356,7 @@ function livePush(b){
   const id=who(b);if(!id||!P[id])return null;
   const m=String(b.m||"");if(!LIVE[m])return{ok:0,err:"mode"};
   const g=String(b.g||"");if(!gidOk(g))return{ok:0,err:"g"};
+  const gs=Array.isArray(b.gs)?b.gs.map(String).filter(gidOk).slice(0,10):[]; // пачка подарков из мульти-открытия: одна карточка на всех
   const k=String(b.k||"").replace(/[^a-z0-9_]/gi,"").slice(0,40);if(!k)return{ok:0,err:"k"};
   const v=Math.max(0,Math.min(1e7,Math.round((Number(b.v)||0)*100)/100));
   const now=Date.now();
@@ -363,7 +364,7 @@ function livePush(b){
   LIVE_LAST[id]=now;
   const L=LIVE[m];if(L.some(e=>e.k===k))return{ok:1,dup:1};
   const me=P[id];
-  L.unshift({k,g,v,t:now,name:clean(me.name),av:String(me.av||"").slice(0,16),u:pub(id),pu:me.pv?pub(id):undefined,pv:me.pv});
+  L.unshift({k,g,gs:gs.length>1?gs:undefined,v,t:now,name:clean(me.name),av:String(me.av||"").slice(0,16),u:pub(id),pu:me.pv?pub(id):undefined,pv:me.pv});
   while(L.length>30)L.pop();
   return{ok:1};
 }
