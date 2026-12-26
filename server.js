@@ -188,6 +188,9 @@ const PROMOS={
   lucifer:500,
   dodo:111,
   realtons:500,
+  gottons:500,
+  sadtoner:1000,
+  whyton:1500,
 };
 function mPromo(b){
   const id=mAuth(b);if(!id)return null;const me=P[id];
