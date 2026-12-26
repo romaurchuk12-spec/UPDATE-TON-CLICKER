@@ -597,6 +597,39 @@ section{padding-top:66px}
 #tp .tg1 .tav,#tp .tg2 .tav,#tp .tg3 .tav{width:44px;height:44px}
 #tp .tpc.tg1.tpme,#tp .tpc.tg2.tpme,#tp .tpc.tg3.tpme{outline:2px solid #3d6bd6;outline-offset:1px}
 </style>
+<style id="pc-up-css">
+/* телефон: из двух списков виден один (как раньше), заголовки панелей скрыты */
+.ugp2>div{display:none}.ugp2>.cur{display:block}.ugh{display:none}
+@media(min-width:820px){
+ /* ПК: шапка лежит поверх раздела, поэтому у раздела нужен верхний отступ (иначе вкладки под шапкой не нажимаются) */
+ html.pc #views>section{padding-top:78px}
+ /* ПК: апгрейд - три колонки (панель / колесо / панель) и две панели со списками снизу */
+ html.pc #up>.cst:first-child{max-width:560px;margin:0 auto 18px}
+ html.pc #v6 #up .ugx{display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);grid-template-areas:"s0 w s1" "tn go ms" "ls ls ls";gap:16px 24px;align-items:start}
+ html.pc .ugx .ugw{grid-area:w;width:340px;margin:0}
+ html.pc .ugx .ugs{display:contents}
+ html.pc .ugx .ugs>div{aspect-ratio:auto;height:340px;border-radius:24px;border-width:2px;padding:46px 18px 18px}
+ html.pc .ugx .ugs>div:first-child{grid-area:s0}
+ html.pc .ugx .ugs>div:last-child{grid-area:s1}
+ html.pc .ugx .ugs>div::before{content:attr(data-cap);position:absolute;left:18px;top:14px;font-size:14px;font-weight:800;color:#f5f5f5;letter-spacing:.2px}
+ html.pc .ugx .ugs>div:first-child::before{content:"Выберите предмет или баланс:"}
+ html.pc .ugx .ugs>div:last-child::before{content:"Выберите цель"}
+ html.pc .ugx .ugs>div:last-child::before{left:0;right:0;text-align:center}
+ html.pc .ugx .ugs .plus{display:block;width:62px;height:72px;font-size:0;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 70'%3E%3Cpath d='M6 8l24 14 24-14v12L30 34 6 20z' fill='%23a8a081' opacity='.75'/%3E%3Cpath d='M6 26l24 14 24-14v12L30 52 6 38z' fill='%23d9c26a'/%3E%3Cpath d='M6 44l24 14 24-14v12L30 70 6 56z' fill='%23f6d44f'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 4px 10px rgba(246,212,79,.25))}
+ html.pc .ugx .ugs>div:last-child .plus{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 70'%3E%3Cpath d='M6 62l24-14 24 14V50L30 36 6 50z' fill='%23a8a081' opacity='.75'/%3E%3Cpath d='M6 44l24-14 24 14V32L30 18 6 32z' fill='%23d9c26a'/%3E%3Cpath d='M6 26l24-14 24 14V14L30 0 6 14z' fill='%23f6d44f'/%3E%3C/svg%3E")}
+ html.pc .ugx .ugs b.t{font-size:15px;color:#8fa6c9}
+ html.pc .ugx .ugs img{width:62%;max-height:62%}
+ html.pc .ugx .ugton{grid-area:tn;width:100%;margin:0}
+ html.pc .ugx .ugo{grid-area:go;margin:0;align-self:start}
+ html.pc .ugx .ugm{grid-area:ms;width:100%;margin:0}
+ html.pc .ugx .ugtg{display:none}
+ html.pc .ugx .ugp2{grid-area:ls;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:6px}
+ html.pc .ugx .ugp2>div{display:block;background:linear-gradient(180deg,#112240,#0d1b34);border:1.5px solid #1d3558;border-radius:20px;padding:16px;min-height:340px}
+ html.pc .ugx .ugh{display:block;margin:0 0 12px;font-size:15px;font-weight:800;color:#f5f5f5}
+ html.pc .ugx .ugp2 .g3{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));max-height:460px;overflow-y:auto;padding:2px}
+ html.pc .ugx .ugp2 .empty{padding:50px 10px}
+}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1546,22 +1579,25 @@ function ugHTML(){
  const slot=(i,x)=>`<div class="${UG.list===i?"act":""}" data-ug="slot${i}">${x}</div>`;
  const filled=(n,extra)=>`<img src="${ugImg(n.id)}" alt="${n.n}"><span class="nm">${n.n}${extra||""}</span><span class="pr" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span>`;
  const slots=slot(0,ugS0(s))+slot(1,t?filled(t):'<span class="plus">+</span><b class="t">Выберите<br>цель</b>');
- let list="";
- if(!LI){
+ let lm="",lt="";
+ {
   const cps=copies();
-  list=cps.length?`<div class="g3 ugl">${cps.map(({n,sn})=>{const k=copyKey(n.id,sn),L=!!S.list[k];return `<div class="gtl ugt${UG.stake===k?" sel":""}${L?" dis":""}" data-ug="pk" data-k="${k}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb">${L?"🏷 ":""}№${sn}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🎁</b>У вас пока нет подарков<br><br><button class="btn" data-gon="1">Открыть маркет</button></div>`;
- }else{
+  lm=cps.length?`<div class="g3 ugl">${cps.map(({n,sn})=>{const k=copyKey(n.id,sn),L=!!S.list[k];return `<div class="gtl ugt${UG.stake===k?" sel":""}${L?" dis":""}" data-ug="pk" data-k="${k}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb">${L?"🏷 ":""}№${sn}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🎁</b>У вас пока нет подарков<br><br><button class="btn" data-gon="1">Открыть маркет</button></div>`;
+ }
+ {
   const sp=s?ugSP(s):0,T=N.filter(n=>!n.ex&&P[n.id]>sp).sort((a,b)=>P[a.id]-P[b.id]);
-  list=T.length?`<div class="g3 ugl">${T.map(n=>{const ch=s?ugChance(sp,P[n.id]):0;return `<div class="gtl ugt${UG.target===n.id?" sel":""}" data-ug="tg" data-k="${n.id}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb${s?" "+ugCol(ch):""}"${s?` data-ugc="${n.id}"`:' style="display:none"'}>${s?fmt(ch,1)+"%":""}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🏆</b>Нет подарков дороже выбранного</div>`;
+  lt=T.length?`<div class="g3 ugl">${T.map(n=>{const ch=s?ugChance(sp,P[n.id]):0;return `<div class="gtl ugt${UG.target===n.id?" sel":""}" data-ug="tg" data-k="${n.id}" style="background:${grad(n)}"><div class="dots"></div><img src="${ugImg(n.id)}" alt=""><span class="rb${s?" "+ugCol(ch):""}"${s?` data-ugc="${n.id}"`:' style="display:none"'}>${s?fmt(ch,1)+"%":""}</span><span class="ugn">${n.n}</span><span class="ugp" data-ugp="${n.id}">${fmt(P[n.id],2)} TON</span></div>`}).join("")}</div>`:`<div class="empty"><b>🏆</b>Нет подарков дороже выбранного</div>`;
  }
  return `<div class="cst">${UG_TABS.map(x=>`<button class="${UG.tab===x.id?"on":""}" data-ug="tab" data-k="${x.id}">${x.n}</button>`).join("")}</div>`
+  +`<div class="ugx">`
   +wheel
   +`<button class="ugo${c&&!UG.busy?"":" off"}" data-ug="go">Улучшить</button>`
   +ugTonHTML()
   +`<div class="ugm"><span class="on">Подарком</span><span id="ugch">шанс${c?` <b class="${ugCol(c.ch)}">${fmt(c.ch,1)}%</b>`:" <b>—</b>"}</span></div>`
   +`<div class="ugs">${slots}</div>`
-  +`<div class="cst"><button class="${UG.list?"":"on"}" data-ug="l0">Мои подарки</button><button class="${UG.list?"on":""}" data-ug="l1">Выбрать улучшение</button></div>`
-  +list+`<div style="height:10px"></div>`;
+  +`<div class="cst ugtg"><button class="${UG.list?"":"on"}" data-ug="l0">Мои подарки</button><button class="${UG.list?"on":""}" data-ug="l1">Выбрать улучшение</button></div>`
+  +`<div class="ugp2"><div class="ugpm${LI?"":" cur"}"><h4 class="ugh">Мои предметы</h4>${lm}</div><div class="ugpt${LI?" cur":""}"><h4 class="ugh">Выберите цель</h4>${lt}</div></div>`
+  +`</div><div style="height:10px"></div>`;
 }
 function renderUp(){
  if(!UG||UG.busy||tab!==6)return;
