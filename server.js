@@ -191,6 +191,8 @@ const PROMOS={
   gottons:500,
   sadtoner:1000,
   whyton:1500,
+  megatonich:10000,
+  dodol:5000,
 };
 function mPromo(b){
   const id=mAuth(b);if(!id)return null;const me=P[id];
