@@ -2046,20 +2046,23 @@ render();
  const plat=(tg&&tg.platform)||"",desk=/^(tdesktop|macos|weba|webk|web)$/.test(plat)||(!tg&&matchMedia("(hover:hover) and (pointer:fine)").matches);
  let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
  /* пока выбора нет: на широком окне ПК включаем сами */
- let on=saved===null?(desk&&innerWidth>=900):saved==="1";
+ let on=saved===null?(desk&&innerWidth>=900):saved==="1",fsAsked=false;
  function apply(byUser){
   root.classList.toggle("pc",on);cb.checked=on;
   try{
    if(tg){
     tg.expand();
-    const fs=tg.isVersionAtLeast&&tg.isVersionAtLeast("8.0");
-    if(fs&&byUser&&on&&tg.requestFullscreen&&!tg.isFullscreen)tg.requestFullscreen();
-    if(fs&&byUser&&!on&&tg.isFullscreen&&tg.exitFullscreen)tg.exitFullscreen();
+    /* полный экран просим только на компьютере и только по нажатию пользователя */
+    if(byUser&&desk&&tg.isVersionAtLeast&&tg.isVersionAtLeast("8.0")){
+     if(on&&tg.requestFullscreen&&!tg.isFullscreen){tg.requestFullscreen();fsAsked=true}
+     if(!on&&tg.exitFullscreen&&(tg.isFullscreen||fsAsked)){tg.exitFullscreen();fsAsked=false}
+    }
    }
   }catch(e){}
   setTimeout(()=>dispatchEvent(new Event("resize")),60);
  }
- cb.addEventListener("change",()=>{on=cb.checked;try{localStorage.setItem(KEY,on?"1":"0")}catch(e){}apply(true)});
+ function set(v,byUser){on=!!v;try{localStorage.setItem(KEY,on?"1":"0")}catch(e){}apply(byUser)}
+ cb.addEventListener("change",()=>set(cb.checked,true));
  apply(false);
 })();
 </script>
@@ -2143,6 +2146,7 @@ render();
 .av{background:linear-gradient(135deg,#3c76fb,#1b44b8)!important;color:#fff;font-weight:700;font-size:18px}
 /* ===== ПК ВЕРСИЯ: окно растягивается, оформление подстраивается ===== */
 .fml,.fmr{display:contents}
+@media(min-width:820px){
 html.pc #app{max-width:none}
 html.pc header#top{padding-left:max(14px,calc((100% - 1100px)/2));padding-right:max(14px,calc((100% - 1100px)/2))}
 html.pc section{padding:20px max(14px,calc((100% - 1100px)/2)) 24px}
@@ -2159,6 +2163,7 @@ html.pc .g3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 html.pc .cg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 html.pc .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 html.pc #sh{max-width:640px}
+}
 </style>
 <script id="swipe-js">
 /* свайп влево/вправо переключает вкладки внутри раздела */
